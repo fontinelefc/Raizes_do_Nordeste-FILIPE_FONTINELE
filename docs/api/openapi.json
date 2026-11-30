@@ -524,7 +524,7 @@
           "Pedidos"
         ],
         "summary": "Criar pedido multicanal (RF09, RF15, UC02, UC03)",
-        "description": "CLIENTE (APP, PICKUP); ATENDENTE da unidade (BALCAO); sem login\n(APP, TOTEM, PICKUP), com devolução de token_pedido (D46).\nO preço vem sempre de item_cardapio.\n",
+        "description": "CLIENTE (APP, PICKUP, WEB); ATENDENTE da unidade (BALCAO); sem login\n(APP, TOTEM, PICKUP, WEB), com devolução de token_pedido (D46).\nO preço vem sempre de item_cardapio.\n",
         "security": [
           {
             "bearerAuth": []
@@ -626,6 +626,13 @@
             "in": "query",
             "schema": {
               "$ref": "#/components/schemas/StatusPedido"
+            }
+          },
+          {
+            "name": "canal",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/Canal"
             }
           },
           {
@@ -1538,7 +1545,8 @@
           "APP",
           "TOTEM",
           "BALCAO",
-          "PICKUP"
+          "PICKUP",
+          "WEB"
         ]
       },
       "StatusPedido": {

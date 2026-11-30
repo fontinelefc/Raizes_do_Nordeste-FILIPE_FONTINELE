@@ -11,7 +11,7 @@ from fastapi.testclient import TestClient
 from app.main import criar_app
 from app.nucleo.cliente_gateway import ClienteGateway
 from app.nucleo.erros import RETRY_AFTER_SEGUNDOS
-from tests.apoio import codigo, criar_pedido, pagar_online
+from tests.apoio import MEIO_DIA_RECIFE, codigo, criar_pedido, pagar_online
 
 
 def test_valor_do_retry_after_e_10_segundos():
@@ -34,6 +34,7 @@ def test_rota_de_negocio_com_banco_fora_do_ar_manda_retry_after(config):
 
 
 def test_gateway_fora_do_ar_manda_retry_after(api):
+    api.app.state.relogio = lambda: MEIO_DIA_RECIFE  # D70: o pedido não depende da hora em que o teste roda
     pedido = criar_pedido(api)
     api.app.state.cliente_gateway = ClienteGateway(None)  # sem gateway (D72)
     resposta = pagar_online(api, pedido["id"], pedido["token_pedido"])

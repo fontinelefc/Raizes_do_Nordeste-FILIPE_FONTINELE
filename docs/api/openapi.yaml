@@ -250,8 +250,8 @@ paths:
       tags: [Pedidos]
       summary: Criar pedido multicanal (RF09, RF15, UC02, UC03)
       description: |
-        CLIENTE (APP, PICKUP); ATENDENTE da unidade (BALCAO); sem login
-        (APP, TOTEM, PICKUP), com devolução de token_pedido (D46).
+        CLIENTE (APP, PICKUP, WEB); ATENDENTE da unidade (BALCAO); sem login
+        (APP, TOTEM, PICKUP, WEB), com devolução de token_pedido (D46).
         O preço vem sempre de item_cardapio.
       security:
         - bearerAuth: []
@@ -300,6 +300,9 @@ paths:
         - name: status
           in: query
           schema: { $ref: '#/components/schemas/StatusPedido' }
+        - name: canal
+          in: query
+          schema: { $ref: '#/components/schemas/Canal' }
         - $ref: '#/components/parameters/Limit'
         - $ref: '#/components/parameters/Offset'
       responses:
@@ -735,7 +738,7 @@ components:
       enum: [COMPLETA, REDUZIDA]
     Canal:
       type: string
-      enum: [APP, TOTEM, BALCAO, PICKUP]
+      enum: [APP, TOTEM, BALCAO, PICKUP, WEB]
     StatusPedido:
       type: string
       enum: [AGUARDANDO_PAGAMENTO, PAGO, EM_PREPARO, PRONTO, ENTREGUE, PAGAMENTO_RECUSADO, EXPIRADO, CANCELADO]

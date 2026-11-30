@@ -174,7 +174,7 @@ CREATE TABLE pedido (
   id             BIGINT        NOT NULL AUTO_INCREMENT,
   unidade_id     BIGINT        NOT NULL,
   cliente_id     BIGINT        NULL,          -- M07: NULL em pedido anônimo (D12)
-  canal          ENUM('APP','TOTEM','BALCAO','PICKUP') NOT NULL,
+  canal          ENUM('APP','TOTEM','BALCAO','PICKUP','WEB') NOT NULL,
   status         ENUM('AGUARDANDO_PAGAMENTO','PAGO','EM_PREPARO','PRONTO',
                       'ENTREGUE','PAGAMENTO_RECUSADO','EXPIRADO','CANCELADO')
                  NOT NULL DEFAULT 'AGUARDANDO_PAGAMENTO',

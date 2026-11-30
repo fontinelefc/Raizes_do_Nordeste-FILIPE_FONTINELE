@@ -12,7 +12,7 @@ from fastapi import APIRouter, BackgroundTasks, FastAPI, Request, Response, stat
 
 from app.controllers.pagamentos import pedir_estornos
 from app.controllers.parametros import IP, TOKEN, TOKEN_OPCIONAL, Id, Limit, Offset, Sessao
-from app.models.enums import StatusPedido
+from app.models.enums import Canal, StatusPedido
 from app.nucleo.banco import abrir_sessao
 from app.services.pedidos import PedidoService
 from app.views.comum import CABECALHO_LOCATION, respostas_erro
@@ -38,8 +38,8 @@ def _service(request: Request, sessao: Sessao) -> PedidoService:
     "/pedidos",
     summary="Criar pedido multicanal (RF09, RF15, UC02, UC03)",
     description=(
-        "CLIENTE (APP, PICKUP); ATENDENTE da unidade (BALCAO); sem login "
-        "(APP, TOTEM, PICKUP), com devolução de token_pedido (D46). "
+        "CLIENTE (APP, PICKUP, WEB); ATENDENTE da unidade (BALCAO); sem login "
+        "(APP, TOTEM, PICKUP, WEB), com devolução de token_pedido (D46). "
         "O preço vem sempre de item_cardapio."
     ),
     status_code=status.HTTP_201_CREATED,
@@ -76,10 +76,11 @@ def painel_pedidos(
     request: Request,
     sessao: Sessao,
     status: StatusPedido | None = None,
+    canal: Canal | None = None,
     limit: Limit = 20,
     offset: Offset = 0,
 ) -> ListaPedidos:
-    return _service(request, sessao).painel(ator, id, status, limit, offset)
+    return _service(request, sessao).painel(ator, id, status, limit, offset, canal)
 
 
 @router.patch(

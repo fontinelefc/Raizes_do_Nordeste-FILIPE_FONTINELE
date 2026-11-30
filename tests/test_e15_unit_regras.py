@@ -112,10 +112,12 @@ def test_estados_finais_nao_saem_por_nenhuma_transicao_manual():
 
 
 def test_canais_por_quem_cria_o_pedido():
-    # Balcão só pelo atendente (logado); totem só anônimo; o cliente logado usa app e pick-up
+    # Balcão só pelo atendente (logado); totem só anônimo; o cliente logado usa app, pick-up e web
+    # (E19: o canal WEB segue as regras do APP, com ou sem login)
     assert Canal.BALCAO not in pedidos.CANAIS_ANONIMO | pedidos.CANAIS_CLIENTE
-    assert pedidos.CANAIS_CLIENTE == {Canal.APP, Canal.PICKUP}
+    assert pedidos.CANAIS_CLIENTE == {Canal.APP, Canal.PICKUP, Canal.WEB}
     assert Canal.TOTEM in pedidos.CANAIS_ANONIMO
+    assert Canal.WEB in pedidos.CANAIS_ANONIMO
 
 
 def test_prazo_de_pagamento_e_de_15_minutos():

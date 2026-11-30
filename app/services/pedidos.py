@@ -52,8 +52,8 @@ EXPIRACAO = timedelta(minutes=15)  # RN10, D08
 LOTE_EXPIRACAO = 100  # pedidos vencidos tratados por rodada da tarefa (D71)
 
 # Canais por quem cria o pedido (endpoint 12)
-CANAIS_ANONIMO = {Canal.APP, Canal.TOTEM, Canal.PICKUP}
-CANAIS_CLIENTE = {Canal.APP, Canal.PICKUP}
+CANAIS_ANONIMO = {Canal.APP, Canal.TOTEM, Canal.PICKUP, Canal.WEB}  # WEB segue as regras do APP (E19)
+CANAIS_CLIENTE = {Canal.APP, Canal.PICKUP, Canal.WEB}
 
 # T6–T8: status pedido → (status de origem, perfil que pode pedir)
 AVANCOS = {
@@ -205,7 +205,7 @@ class PedidoService:
             return None, OrigemAcao.CLIENTE
         if ator.tipo == "CLIENTE":
             if dados.canal not in CANAIS_CLIENTE:
-                raise _sem_permissao("O cliente só cria pedidos pelos canais APP e PICKUP")
+                raise _sem_permissao("O cliente só cria pedidos pelos canais APP, PICKUP e WEB")
             return ator.id, OrigemAcao.CLIENTE
         if ator.tipo == "FUNCIONARIO" and ator.perfil == Perfil.ATENDENTE:
             if dados.canal != Canal.BALCAO:
@@ -228,9 +228,18 @@ class PedidoService:
         )
 
     def painel(
-        self, ator: Credencial, unidade_id: int, status: StatusPedido | None, limit: int, offset: int
+        self,
+        ator: Credencial,
+        unidade_id: int,
+        status: StatusPedido | None,
+        limit: int,
+        offset: int,
+        canal: Canal | None = None,
     ) -> v.ListaPedidos:
-        """Funcionário da unidade ou MATRIZ; mais antigos primeiro (fila da cozinha, UC11)."""
+        """Funcionário da unidade ou MATRIZ; mais antigos primeiro (fila da cozinha, UC11).
+
+        Filtros opcionais por status e por canal (multicanalidade, E19); o total respeita os dois.
+        """
         if ator.tipo != "FUNCIONARIO":
             raise _sem_permissao("Perfil sem acesso a esta operação")
         if ator.perfil != Perfil.MATRIZ and ator.unidade_id != unidade_id:
@@ -240,6 +249,8 @@ class PedidoService:
         filtros = [PedidoModel.unidade_id == unidade_id]
         if status is not None:
             filtros.append(PedidoModel.status == status)
+        if canal is not None:
+            filtros.append(PedidoModel.canal == canal)
         total = self.sessao.scalar(select(func.count()).select_from(PedidoModel).where(*filtros))
         pedidos = self.sessao.scalars(
             select(PedidoModel)

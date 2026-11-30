@@ -2010,6 +2010,258 @@
           }
         },
         {
+          "name": "Pedido anônimo no canal WEB",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"aguardando pagamento\", () => pm.expect(pm.response.json().status).to.eql(\"AGUARDANDO_PAGAMENTO\"));",
+                  "pm.test(\"canal WEB\", () => pm.expect(pm.response.json().canal).to.eql(\"WEB\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/pedidos",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "pedidos"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"unidade_id\": 1, \"canal\": \"WEB\", \"itens\": [{\"produto_id\": 5, \"quantidade\": 1}]}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "[neg] Pedido em unidade inexistente",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 404\", () => pm.response.to.have.status(404));",
+                  "pm.test(\"erro.codigo = NAO_ENCONTRADO\", () => pm.expect(pm.response.json().erro.codigo).to.eql(\"NAO_ENCONTRADO\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/pedidos",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "pedidos"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"unidade_id\": 999, \"canal\": \"APP\", \"itens\": [{\"produto_id\": 1, \"quantidade\": 1}]}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "[neg] Pedido com quantidade zero",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 422\", () => pm.response.to.have.status(422));",
+                  "pm.test(\"erro.codigo = VALIDACAO\", () => pm.expect(pm.response.json().erro.codigo).to.eql(\"VALIDACAO\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/pedidos",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "pedidos"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"unidade_id\": 1, \"canal\": \"APP\", \"itens\": [{\"produto_id\": 1, \"quantidade\": 0}]}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "[neg] Pedido sem o campo canal",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 422\", () => pm.response.to.have.status(422));",
+                  "pm.test(\"erro.codigo = VALIDACAO\", () => pm.expect(pm.response.json().erro.codigo).to.eql(\"VALIDACAO\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/pedidos",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "pedidos"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"unidade_id\": 1, \"itens\": [{\"produto_id\": 1, \"quantidade\": 1}]}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Painel de Recife filtrado por canal (WEB)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"total ≥ 1\", () => pm.expect(pm.response.json().total).to.be.at.least(1));",
+                  "pm.test(\"só o canal WEB\", () => pm.response.json().itens.forEach(p => pm.expect(p.canal).to.eql(\"WEB\")));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_gerente_recife}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/unidades/1/pedidos?canal=WEB",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "unidades",
+                "1",
+                "pedidos"
+              ],
+              "query": [
+                {
+                  "key": "canal",
+                  "value": "WEB"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "[neg] Painel com canal inválido",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 422\", () => pm.response.to.have.status(422));",
+                  "pm.test(\"erro.codigo = VALIDACAO\", () => pm.expect(pm.response.json().erro.codigo).to.eql(\"VALIDACAO\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_gerente_recife}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/unidades/1/pedidos?canal=CELULAR",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "unidades",
+                "1",
+                "pedidos"
+              ],
+              "query": [
+                {
+                  "key": "canal",
+                  "value": "CELULAR"
+                }
+              ]
+            }
+          }
+        },
+        {
           "name": "[neg] João consulta o pedido da Maria",
           "event": [
             {

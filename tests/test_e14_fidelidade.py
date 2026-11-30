@@ -6,7 +6,7 @@ vigente (versão 1.0); o João (cliente 2, MENOR_18) não tem nenhum.
 
 import pytest
 
-from tests.apoio import CONSENTIMENTO, auth, auditoria, codigo, criar_pedido
+from tests.apoio import CONSENTIMENTO, MEIO_DIA_RECIFE, auth, auditoria, codigo, criar_pedido
 
 ROTAS_ME = [
     ("GET", "/api/v1/clientes/me", None),
@@ -57,6 +57,7 @@ def test_cliente_consulta_os_proprios_dados_e_o_acesso_fica_auditado(api, sessao
 @pytest.mark.parametrize("metodo, rota, corpo", ROTAS_ME)
 def test_rotas_me_exigem_token_de_cliente(api, tokens, metodo, rota, corpo):
     """D42, D75: sem token, com token de funcionário ou com token_pedido, 401."""
+    api.app.state.relogio = lambda: MEIO_DIA_RECIFE  # D70: o pedido não depende da hora em que o teste roda
     pedido = criar_pedido(api)  # anônimo, devolve token_pedido (D46)
     for token in (None, tokens["gerente_recife"], pedido["token_pedido"]):
         headers = auth(token) if token else {}

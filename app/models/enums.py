@@ -24,6 +24,7 @@ class Canal(str, Enum):
     TOTEM = "TOTEM"
     BALCAO = "BALCAO"
     PICKUP = "PICKUP"
+    WEB = "WEB"
 
 
 class StatusPedido(str, Enum):
