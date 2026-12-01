@@ -9,10 +9,6 @@ estoque de cada unidade, o pagamento por um gateway externo (simulado) com webho
 idempotente, o programa de fidelidade com consentimento conforme a LGPD e a trilha de
 auditoria das operações sensíveis.
 
-## Repositório
-
-https://github.com/fontinelefc/Raizes_do_Nordeste-FILIPE_FONTINELE
-
 Pré-requisitos
 
 - Python 3 (desenvolvido com o Python 3.13 e testado também no 3.14)
