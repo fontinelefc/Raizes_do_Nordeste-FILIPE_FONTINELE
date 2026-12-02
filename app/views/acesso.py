@@ -1,5 +1,3 @@
-"""Views do domínio Acesso: login e cadastro de cliente (RF01, UC16)."""
-
 from typing import Literal
 
 from pydantic import Field

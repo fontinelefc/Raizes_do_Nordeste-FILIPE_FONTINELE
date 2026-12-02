@@ -1,20 +1,3 @@
-"""Segurança da API (seção 3.6.5, D42, D43, D60).
-
-* Senhas: bcrypt (D18).
-* JWT HS256 de 60 min com PyJWT (D60); o token carrega ``sub``, ``tipo``,
-  ``perfil`` e ``unidade_id``, para autorizar sem consultar o banco (ADR-06).
-* Autorização por função: a dependência ``exigir_perfil`` barra com 403 o
-  perfil que não está na coluna "Quem acessa" da tabela 3.6.2. A checagem por
-  unidade e por objeto fica nos services, que conhecem o recurso.
-* Os esquemas do contrato continuam declarados com ``auto_error=False``: a
-  falta de token vira 401 no formato único de erro (D41), e não o erro
-  padrão do FastAPI.
-* Webhook (D43): ``X-Assinatura: sha256=<hex>`` é o HMAC-SHA256 do corpo bruto
-  com ``WEBHOOK_SEGREDO``, comparado em tempo constante (``hmac.compare_digest``).
-* Gateway simulado (D44): ``X-Api-Key`` comparada em tempo constante com
-  ``GATEWAY_CHAVE_API``.
-"""
-
 import hashlib
 import hmac
 from dataclasses import dataclass

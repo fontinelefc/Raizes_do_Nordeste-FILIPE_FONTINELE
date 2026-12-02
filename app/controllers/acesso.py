@@ -1,5 +1,3 @@
-"""Rotas do domínio Acesso (endpoints 1–2). Service: AcessoService (E11)."""
-
 from fastapi import APIRouter, Request, status
 
 from app.controllers.parametros import Sessao

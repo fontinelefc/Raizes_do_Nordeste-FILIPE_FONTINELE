@@ -1,11 +1,3 @@
-"""Rotas do gateway simulado (endpoints 26–28, D39, D44). Service: GatewaySimuladoService (E13).
-
-Este router só é incluído na aplicação quando GATEWAY_SIMULADO=true. Todas as
-rotas exigem a ``X-Api-Key`` (GATEWAY_CHAVE_API). Os eventos que o gateway
-gera (aprovação, recusa, estorno) são entregues ao webhook da API depois da
-resposta, em segundo plano, como um gateway real faria por HTTP (D72).
-"""
-
 from fastapi import APIRouter, BackgroundTasks, Depends, Request, Response, status
 
 from app.controllers.pagamentos import entregar_webhook

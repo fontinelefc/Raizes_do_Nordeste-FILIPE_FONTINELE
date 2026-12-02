@@ -1,25 +1,3 @@
-"""FidelidadeService: dono das tabelas ``cliente``, ``consentimento`` e ``movimentacao_pontos`` (D52).
-
-Faz três coisas:
-
-* Cliente (E11): grava e busca o cliente para o cadastro e o login do domínio
-  Acesso (D52-7).
-* LGPD (E14; RF20, RF25; RN16–RN18): dados do titular e consentimentos por
-  finalidade. Cada aceite é uma nova linha (M09); revogar preenche
-  ``revogado_em`` e preserva o histórico. Toda leitura e escrita de dados
-  pessoais grava auditoria (3.6.5).
-* Pontos (E14; RF17; RN14; D74): o crédito no T2 e o estorno no cancelamento
-  (T9–T11) são chamados pelo PedidoService, na mesma sessão.
-
-Regra de transação (D52-5): os métodos das rotas 20–24 são chamados pelo
-controller e fazem o COMMIT; ``criar_cliente``, ``creditar_pontos`` e
-``estornar_pontos`` são chamados por outro service e não fazem COMMIT.
-
-As datas de ``consentimento`` e ``movimentacao_pontos`` vêm do relógio do banco
-(``CURRENT_TIMESTAMP``, em UTC pela sessão, D55-5), para a restrição
-``revogado_em >= concedido_em`` valer sempre.
-"""
-
 from decimal import ROUND_DOWN, Decimal
 
 from sqlalchemy import func, select, update

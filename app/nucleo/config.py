@@ -1,10 +1,3 @@
-"""Configuração lida de variáveis de ambiente (segredos fora do código, PLANO 8).
-
-Se existir um arquivo ``.env`` na raiz do projeto, as linhas ``CHAVE=valor``
-são carregadas sem sobrescrever variáveis já definidas no sistema. O leitor é
-simples de propósito, para não acrescentar dependência (D18).
-"""
-
 import os
 from dataclasses import dataclass
 from pathlib import Path

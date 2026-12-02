@@ -1,14 +1,3 @@
-"""Formato único de erro (D41) e tradução de erros de domínio para HTTP (D52-6).
-
-Toda resposta de erro tem o formato::
-
-    {"erro": {"codigo": "...", "mensagem": "...", "detalhes": [...], "request_id": "..."}}
-
-Os services lançam ``ErroDominio`` sem conhecer HTTP; o status de cada código
-fica na tabela ``STATUS_POR_CODIGO``, completada nas etapas E11–E14 conforme os
-códigos da seção 3.6.4 forem usados.
-"""
-
 import logging
 import uuid
 

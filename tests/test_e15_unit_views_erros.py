@@ -1,10 +1,3 @@
-"""E15 — Testes unitários das views e do formato único de erro (seção 3.6.1, 3.6.4; D40, D41, D53).
-
-As views são testadas direto pelo Pydantic. Os erros 404 e 500 usam uma
-aplicação criada com uma configuração em memória: nenhuma rota usada aqui abre
-conexão com o banco, então estes testes rodam com o MySQL parado.
-"""
-
 import re
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -23,7 +16,7 @@ from app.views.pedidos import CancelamentoEntrada, PedidoEntrada
 RAIZ_APP = Path(__file__).resolve().parents[1] / "app"
 
 
-# ---- Dinheiro, e-mail e data (3.6.1) ----
+# ---- Dinheiro, e-mail e data  ----
 
 @pytest.mark.parametrize("valor", ["0.00", "18.90", "99999999.99"])
 def test_dinheiro_aceita_texto_com_duas_casas(valor):
@@ -51,7 +44,7 @@ class _ComData(Saida):
 
 
 def test_data_sem_fuso_do_banco_sai_em_utc_com_z():
-    # O MySQL devolve DATETIME sem fuso, já em UTC (M12, D55)
+    # O MySQL devolve DATETIME sem fuso, já em UTC
     assert _ComData(quando=datetime(2026, 11, 23, 15, 0)).model_dump_json() == '{"quando":"2026-11-23T15:00:00Z"}'
 
 
@@ -60,7 +53,7 @@ def test_data_com_outro_fuso_e_convertida_para_utc():
     assert _ComData(quando=recife).model_dump_json() == '{"quando":"2026-11-23T15:00:00Z"}'
 
 
-# ---- Corpos de entrada (D40, OWASP API3) ----
+# ---- Corpos de entrada ----
 
 @pytest.mark.parametrize(
     ("view", "corpo"),
@@ -90,12 +83,12 @@ def test_limites_do_pedido_e_da_justificativa():
         with pytest.raises(ValidationError):
             PedidoEntrada.model_validate(corpo)
     with pytest.raises(ValidationError):
-        CancelamentoEntrada.model_validate({"justificativa": "curta"})  # RF12: 10 caracteres ou mais
+        CancelamentoEntrada.model_validate({"justificativa": "curta"})  # 10 caracteres ou mais
 
 
 def test_pagamento_online_nao_aceita_dinheiro():
     with pytest.raises(ValidationError):
-        PagamentoOnlineEntrada.model_validate({"forma": "DINHEIRO"})  # D14: dinheiro só no balcão
+        PagamentoOnlineEntrada.model_validate({"forma": "DINHEIRO"})  # dinheiro só no balcão
 
 
 def test_evento_do_webhook_exige_tipo_e_status_conhecidos():
@@ -106,7 +99,7 @@ def test_evento_do_webhook_exige_tipo_e_status_conhecidos():
         EventoWebhook.model_validate({**base, "tipo": "payment.pending", "status": "APROVADO"})
 
 
-# ---- Catálogo de códigos (3.6.4, D41, ERR-007) ----
+# ---- Catálogo de códigos ---
 
 def _codigos_lancados_no_codigo() -> set[str]:
     padrao = re.compile(r'ErroDominio\(\s*"([A-Z_]+)"')
@@ -121,7 +114,7 @@ def test_todo_codigo_lancado_tem_status_na_tabela():
 
 
 def test_status_dos_codigos_segue_a_regra_422_e_409():
-    # D41: 422 = valor inválido por si só; 409 = conflito com o estado atual
+    # 422 = valor inválido por si só; 409 = conflito com o estado atual
     assert {c for c, s in STATUS_POR_CODIGO.items() if s == 422} == {
         "VALIDACAO",
         "PRECO_FORA_DA_FAIXA",
@@ -141,7 +134,7 @@ def test_status_dos_codigos_segue_a_regra_422_e_409():
     }
 
 
-# ---- 404 de rota e 500 sem pilha (3.6.4) ----
+# ---- 404 de rota e 500 sem pilha ----
 
 @pytest.fixture
 def app_sem_banco():

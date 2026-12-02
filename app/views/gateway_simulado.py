@@ -1,5 +1,3 @@
-"""Views do gateway simulado (D39, D44): só usadas com GATEWAY_SIMULADO=true."""
-
 from typing import Literal
 
 from pydantic import Field

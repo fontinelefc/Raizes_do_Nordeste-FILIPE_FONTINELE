@@ -1,16 +1,3 @@
-"""Rotas do domínio Pagamentos (endpoints 17–19). Service: PagamentoService (E13).
-
-O controller só valida o formato (view) e chama o service (D32, D50). O que vai
-ao gateway depois do COMMIT (estorno, D33) e a entrega dos eventos do gateway
-simulado ao webhook (D72) rodam em segundo plano, com ``BackgroundTasks`` do
-FastAPI, depois que a resposta sai.
-
-Nas tarefas em segundo plano, a sessão da requisição é reaproveitada: o
-SQLAlchemy permite usar a ``Session`` de novo depois do ``close()``, e cada
-service termina com COMMIT ou ROLLBACK, o que devolve a conexão ao pool. Nos
-testes, isso mantém tudo dentro da transação desfeita no fim (D64).
-"""
-
 import json
 import logging
 

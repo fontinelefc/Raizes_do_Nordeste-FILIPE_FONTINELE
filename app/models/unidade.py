@@ -1,5 +1,3 @@
-"""Tabela ``unidade`` (RF03; RN02, RN05, RN12). Service dono: UnidadeService."""
-
 from datetime import datetime, time
 
 from sqlalchemy import BigInteger, Boolean, DateTime, FetchedValue, String, Time

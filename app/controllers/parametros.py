@@ -1,4 +1,3 @@
-"""Parâmetros e dependências comuns às rotas (components/parameters, D53)."""
 
 from typing import Annotated
 

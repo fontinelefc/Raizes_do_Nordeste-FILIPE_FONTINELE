@@ -1,13 +1,3 @@
-"""Conexão com o MySQL (D18, D55, D61, D62).
-
-* Um engine por configuração, criado só no primeiro uso: a aplicação sobe e o
-  teste de contrato roda mesmo sem banco.
-* Cada conexão é aberta com ``time_zone = '+00:00'``, porque as datas são
-  gravadas em UTC (M12, D55).
-* A sessão vale por requisição. Quem confirma a transação é o service chamado
-  pelo controller (D52-5); a sessão só é fechada aqui.
-"""
-
 from collections.abc import Iterator
 from functools import lru_cache
 

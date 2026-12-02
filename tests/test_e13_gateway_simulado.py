@@ -1,9 +1,3 @@
-"""E13 — Gateway simulado (rotas 26–28; D39, D44, D72, D73).
-
-As cobranças ficam na memória da aplicação (D73); cada teste cria uma
-aplicação nova, então começa com o gateway vazio.
-"""
-
 from dataclasses import replace
 
 from fastapi.testclient import TestClient
@@ -27,7 +21,7 @@ def test_mesma_referencia_devolve_a_mesma_transacao(api, config):
     assert criada.status_code == 201
     assert criada.json()["status"] == "PENDENTE" and criada.json()["referencia"] == "123"
     mesma = api.post(f"{BASE}/cobrancas", json=COBRANCA, headers=chave_gateway(config))
-    assert mesma.status_code == 200 and mesma.json() == criada.json()  # D39
+    assert mesma.status_code == 200 and mesma.json() == criada.json() 
     invalida = api.post(f"{BASE}/cobrancas", json={**COBRANCA, "valor": "43,30"}, headers=chave_gateway(config))
     assert invalida.status_code == 422 and codigo(invalida) == "VALIDACAO"
 
@@ -51,7 +45,7 @@ def test_decidir_ou_estornar_cobranca_inexistente_ou_fora_do_estado(api, config)
 
 
 def test_sem_gateway_simulado_as_rotas_nao_existem(config):
-    """D44: com GATEWAY_SIMULADO=false, o router do gateway não é incluído."""
+    """GATEWAY_SIMULADO=false, o router do gateway não é incluído."""
     with TestClient(criar_app(replace(config, gateway_simulado=False))) as cliente:
         resposta = cliente.post(f"{BASE}/cobrancas", json=COBRANCA, headers=chave_gateway(config))
     assert resposta.status_code == 404 and codigo(resposta) == "NAO_ENCONTRADO"

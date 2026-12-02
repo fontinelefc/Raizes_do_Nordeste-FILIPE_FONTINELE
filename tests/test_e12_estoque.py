@@ -1,8 +1,3 @@
-"""E12 — Consulta do estoque da unidade (RF15; RN12).
-
-Carga de exemplo (D45): Recife tem 6 linhas de estoque; Fortaleza, 5.
-"""
-
 from tests.apoio import auth, codigo
 from tests.test_e12_pedidos import MEIO_DIA_RECIFE
 

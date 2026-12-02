@@ -1,9 +1,3 @@
-"""E17 — Cabeçalho Retry-After nas respostas 503 (resposta Indisponivel do contrato).
-
-O valor é fixo (RETRY_AFTER_SEGUNDOS, 10 s) e vale para os dois códigos 503:
-GATEWAY_INDISPONIVEL e BANCO_INDISPONIVEL. Os outros erros não mandam o cabeçalho.
-"""
-
 from dataclasses import replace
 
 from fastapi.testclient import TestClient
@@ -34,9 +28,9 @@ def test_rota_de_negocio_com_banco_fora_do_ar_manda_retry_after(config):
 
 
 def test_gateway_fora_do_ar_manda_retry_after(api):
-    api.app.state.relogio = lambda: MEIO_DIA_RECIFE  # D70: o pedido não depende da hora em que o teste roda
+    api.app.state.relogio = lambda: MEIO_DIA_RECIFE  # o pedido não depende da hora em que o teste roda
     pedido = criar_pedido(api)
-    api.app.state.cliente_gateway = ClienteGateway(None)  # sem gateway (D72)
+    api.app.state.cliente_gateway = ClienteGateway(None)  # sem gateway
     resposta = pagar_online(api, pedido["id"], pedido["token_pedido"])
     assert resposta.status_code == 503 and codigo(resposta) == "GATEWAY_INDISPONIVEL"
     assert resposta.headers["Retry-After"] == "10"

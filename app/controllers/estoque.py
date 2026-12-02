@@ -1,9 +1,3 @@
-"""Rotas do domínio Estoque (endpoint 11). Service: EstoqueService (E12).
-
-A autorização por função vem da dependência MATRIZ_OU_GERENTE; a checagem da
-unidade do GERENTE fica no service.
-"""
-
 from fastapi import APIRouter
 
 from app.controllers.parametros import MATRIZ_OU_GERENTE, Id, Limit, Offset, Sessao

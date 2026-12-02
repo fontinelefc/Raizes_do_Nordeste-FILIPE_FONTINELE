@@ -1,10 +1,3 @@
-"""E13 — Expiração de pedidos sem pagamento em 15 min (RN10; T4; UC14; D71).
-
-A tarefa periódica fica desligada nos testes (``expiracao_intervalo=0`` no
-conftest). Os testes chamam ``PedidoService.expirar_vencidos`` direto, com o
-relógio fixo, na sessão da transação que é desfeita no fim (D64).
-"""
-
 from dataclasses import replace
 from datetime import timedelta
 
@@ -57,7 +50,7 @@ def test_pedido_pago_nao_expira(api, config, sessao, tokens):
 
 
 def test_tarefa_periodica_sobe_e_para_com_a_aplicacao(config):
-    """D71: com intervalo maior que zero, a tarefa nasce no lifespan e é cancelada no desligamento."""
+    """com intervalo maior que zero, a tarefa nasce no lifespan e é cancelada no desligamento."""
     app = criar_app(replace(config, expiracao_intervalo=3600))
     with TestClient(app) as cliente:
         assert cliente.get("/api/v1/health").status_code == 200

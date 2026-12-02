@@ -1,5 +1,3 @@
-"""Views do domínio Fidelidade e LGPD (RF17, RF20, RF25)."""
-
 from pydantic import Field
 
 from app.models.enums import Finalidade, TipoMovPontos

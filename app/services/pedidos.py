@@ -1,32 +1,3 @@
-"""PedidoService: pedidos multicanal e máquina de estados (RF09–RF12; RN05–RN08, RN10; D07, D31).
-
-Dono das tabelas ``pedido``, ``item_pedido`` e ``historico_status_pedido``.
-Lê unidade e cardápio pelo UnidadeService e mexe no saldo só pelo
-EstoqueService (D52-7). É o service chamado pelo controller: faz o COMMIT, ou
-o ROLLBACK quando uma regra falha (D52-5).
-
-Máquina de estados (seção 3.4.1): toda mudança de status é um ``UPDATE``
-condicional que só vale se o status atual for o de origem esperado (D27), com
-uma linha em ``historico_status_pedido`` (M04). Se o UPDATE não afetar a linha,
-a resposta é 409 TRANSICAO_INVALIDA e nada muda.
-
-Autorização (3.6.5): o perfil e a unidade são checados aqui, porque dependem do
-pedido; pedido de outro cliente responde 404, como se não existisse (OWASP API1).
-
-Pagamento (E13): o T2 (PAGO, com baixa do estoque), o T3 (PAGAMENTO_RECUSADO,
-com a reserva liberada) e a leitura do pedido para pagar são chamados pelo
-PagamentoService, na sessão dele e sem COMMIT aqui (D52-5). O T4 (EXPIRADO) é
-feito por ``expirar_vencidos``, chamado pela tarefa periódica (D71). No
-cancelamento de pedido pago (T9–T11), o estorno é pedido ao PagamentoService, e
-os ``transacao_id`` a estornar ficam em ``self.estornos``, para o controller
-chamar o gateway só depois do COMMIT (D33, D69).
-
-Pontos e auditoria (E14, D69): o T2 credita os pontos do cliente com
-consentimento (RN14) e o cancelamento de pedido pago (T9–T11) os estorna, pelo
-FidelidadeService; todo cancelamento grava auditoria (RN13), pelo
-AuditoriaService, na mesma transação (ADR-07).
-"""
-
 from collections.abc import Callable
 from datetime import datetime, timedelta, timezone
 from decimal import Decimal

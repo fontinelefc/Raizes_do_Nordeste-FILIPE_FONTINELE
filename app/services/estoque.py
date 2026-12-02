@@ -1,18 +1,3 @@
-"""EstoqueService: saldo por unidade, reserva e devolução (RF15; RN06; D06, D25, D27, D45).
-
-Dono da tabela ``estoque``. A carga inicial vem do script SQL (D45); a API só
-consulta, reserva, libera, devolve e dá baixa (T2, E13).
-
-Concorrência (D27): toda mudança de saldo é um ``UPDATE`` condicional atômico.
-A reserva só afeta a linha se houver saldo disponível; se não afetar nenhuma,
-o saldo acabou, e o pedido inteiro é desfeito. O ``CHECK ck_estoque_saldo`` do
-banco é a última barreira.
-
-Regra de transação (D52-5): só ``listar`` é chamado direto pelo controller; os
-demais métodos são chamados pelo PedidoService (que, no T2 e no T3, é chamado
-pelo PagamentoService), usam a mesma sessão e não fazem COMMIT.
-"""
-
 from sqlalchemy import func, select, update
 from sqlalchemy.orm import Session
 

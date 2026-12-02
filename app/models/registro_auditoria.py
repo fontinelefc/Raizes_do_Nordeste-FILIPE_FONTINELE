@@ -1,9 +1,3 @@
-"""Tabela ``registro_auditoria`` (RF25; RN13; M10/D29: sem FK e somente inserção). Service dono: AuditoriaService.
-
-O usuário ``raizes_app`` só tem SELECT e INSERT nesta tabela (D57): a aplicação
-não consegue alterar nem apagar a trilha.
-"""
-
 from datetime import datetime
 
 from sqlalchemy import JSON, BigInteger, DateTime, FetchedValue, String

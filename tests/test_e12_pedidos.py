@@ -1,16 +1,3 @@
-"""E12 — Pedidos multicanal e máquina de estados (RF09–RF12, RF15; RN05–RN08, RN10; T1, T5–T11).
-
-Dados da carga de exemplo (D55): Recife (1, COMPLETA, 06:00–22:00), Fortaleza
-(2, REDUZIDA, 07:00–21:00), Salvador (3, inativa). Estoque pequeno de
-propósito: Baião de dois (2) em Recife tem 3 unidades. Em Fortaleza o Baião
-não está no cardápio (RN02) e o suco (4) está indisponível.
-
-O relógio da API fica fixo ao meio-dia de Recife (D70), para os testes não
-dependerem da hora em que rodam. O pagamento só chega na E13: para testar
-T6–T11, o helper ``_pagar`` faz no banco o que o T2 fará (status PAGO e baixa
-do estoque), dentro da transação que é desfeita no fim do teste (D64, D69).
-"""
-
 from datetime import datetime, timedelta, timezone
 
 import pytest
@@ -39,7 +26,7 @@ def _estoque(sessao, unidade_id: int, produto_id: int) -> tuple[int, int]:
 
 
 def _pagar(sessao, pedido: dict) -> None:
-    """Simula o T2 da E13: pedido PAGO e reserva convertida em baixa (D06)."""
+    """Simula pedido PAGO e reserva convertida em baixa."""
     sessao.execute(text("UPDATE pedido SET status = 'PAGO', expira_em = NULL WHERE id = :id"), {"id": pedido["id"]})
     for item in pedido["itens"]:
         sessao.execute(
@@ -66,7 +53,7 @@ def _cancelar(api, pedido_id: int, token: str, justificativa: str = JUSTIFICATIV
     )
 
 
-# ---- RF09 / T1: criar pedido ----
+# ---- criar pedido ----
 
 def test_pedido_anonimo_reserva_estoque_e_devolve_token(api, sessao):
     resposta = _criar(api)
@@ -132,7 +119,7 @@ def test_estoque_insuficiente_nao_reserva_nenhum_item(api, sessao):
     assert resposta.json()["erro"]["detalhes"][0] == {
         "campo": "itens[1].produto_id", "valor": 2, "problema": "saldo disponível: 3"
     }
-    assert _estoque(sessao, 1, 1) == (50, 0)  # a reserva do item 1 foi desfeita (D27)
+    assert _estoque(sessao, 1, 1) == (50, 0)  # a reserva do item 1 foi desfeita 
 
 
 def test_produto_repetido_ou_preco_no_corpo_da_422(api):
@@ -140,7 +127,7 @@ def test_produto_repetido_ou_preco_no_corpo_da_422(api):
     assert repetido.status_code == 422 and codigo(repetido) == "VALIDACAO"
     assert repetido.json()["erro"]["detalhes"][0]["campo"] == "itens[1].produto_id"
     com_preco = _criar(api, {**PEDIDO_APP, "itens": [{"produto_id": 1, "quantidade": 1, "preco_unitario": "0.01"}]})
-    assert com_preco.status_code == 422 and codigo(com_preco) == "VALIDACAO"  # OWASP API3
+    assert com_preco.status_code == 422 and codigo(com_preco) == "VALIDACAO"  # OWASP
 
 
 # ---- RF10: consultar e painel ----
@@ -151,9 +138,9 @@ def test_token_pedido_so_abre_o_proprio_pedido(api):
     assert resposta.status_code == 200
     detalhe = resposta.json()
     assert detalhe["historico"] == [{"status": "AGUARDANDO_PAGAMENTO", "origem": "CLIENTE", "em": "2026-11-23T15:00:00Z"}]
-    assert detalhe["pagamento"] is None and detalhe["token_pedido"] is None  # pagamento: E13
+    assert detalhe["pagamento"] is None and detalhe["token_pedido"] is None  # pagamento
     alheio = api.get(f"/api/v1/pedidos/{segundo['id']}", headers=auth(primeiro["token_pedido"]))
-    assert alheio.status_code == 404 and codigo(alheio) == "NAO_ENCONTRADO"  # OWASP API1
+    assert alheio.status_code == 404 and codigo(alheio) == "NAO_ENCONTRADO"  # OWASP
     sem_token = api.get(f"/api/v1/pedidos/{primeiro['id']}")
     assert sem_token.status_code == 401 and codigo(sem_token) == "NAO_AUTENTICADO"
 
@@ -187,7 +174,7 @@ def test_painel_de_outra_unidade_ou_sem_perfil(api, tokens):
     assert inexistente.status_code == 404 and codigo(inexistente) == "NAO_ENCONTRADO"
 
 
-# ---- RF11 / T6–T8: avançar status ----
+# ---- avançar status ----
 
 def test_fluxo_completo_ate_entregue(api, sessao, tokens):
     pedido = _criar(api).json()
@@ -204,7 +191,7 @@ def test_fluxo_completo_ate_entregue(api, sessao, tokens):
 def test_transicao_fora_da_tabela_da_409(api, tokens):
     pedido = _criar(api).json()
     resposta = _avancar(api, pedido["id"], "EM_PREPARO", tokens["cozinha_recife"])  # ainda não foi pago
-    assert resposta.status_code == 409 and codigo(resposta) == "TRANSICAO_INVALIDA"  # RN07
+    assert resposta.status_code == 409 and codigo(resposta) == "TRANSICAO_INVALIDA" 
     assert resposta.json()["erro"]["detalhes"][0]["problema"] == "status atual: AGUARDANDO_PAGAMENTO"
 
 
@@ -226,7 +213,7 @@ def test_cancelamento_antes_do_pagamento_libera_reserva(api, sessao):
     resposta = _cancelar(api, pedido["id"], pedido["token_pedido"])
     assert resposta.status_code == 200
     assert resposta.json()["status"] == "CANCELADO" and resposta.json()["expira_em"] is None
-    assert _estoque(sessao, 1, 1) == (50, 0)  # T5: reserva liberada
+    assert _estoque(sessao, 1, 1) == (50, 0)  # reserva liberada
     de_novo = _cancelar(api, pedido["id"], pedido["token_pedido"])
     assert de_novo.status_code == 409 and codigo(de_novo) == "TRANSICAO_INVALIDA"  # estado final
 
@@ -236,7 +223,7 @@ def test_justificativa_curta_ou_em_branco_da_422(api):
     curta = _cancelar(api, pedido["id"], pedido["token_pedido"], "desisti")
     assert curta.status_code == 422 and codigo(curta) == "VALIDACAO"
     em_branco = _cancelar(api, pedido["id"], pedido["token_pedido"], " " * 12)
-    assert em_branco.status_code == 422 and codigo(em_branco) == "JUSTIFICATIVA_OBRIGATORIA"  # RN08
+    assert em_branco.status_code == 422 and codigo(em_branco) == "JUSTIFICATIVA_OBRIGATORIA" 
 
 
 def test_cliente_cancela_pedido_pago_e_estoque_volta(api, sessao, tokens):
@@ -245,7 +232,7 @@ def test_cliente_cancela_pedido_pago_e_estoque_volta(api, sessao, tokens):
     assert _estoque(sessao, 1, 1) == (48, 0)  # baixa feita pelo helper
     resposta = _cancelar(api, pedido["id"], tokens["maria"])
     assert resposta.status_code == 200 and resposta.json()["status"] == "CANCELADO"
-    assert _estoque(sessao, 1, 1) == (50, 0)  # T9: devolvido ao saldo (D25)
+    assert _estoque(sessao, 1, 1) == (50, 0)  # devolvido ao saldo
 
 
 def test_gerente_cancela_em_preparo_e_estoque_nao_volta(api, sessao, tokens):
@@ -253,10 +240,10 @@ def test_gerente_cancela_em_preparo_e_estoque_nao_volta(api, sessao, tokens):
     _pagar(sessao, pedido)
     _avancar(api, pedido["id"], "EM_PREPARO", tokens["cozinha_recife"])
     cliente = _cancelar(api, pedido["id"], tokens["maria"])
-    assert cliente.status_code == 409 and codigo(cliente) == "TRANSICAO_INVALIDA"  # só o gerente faz T10
+    assert cliente.status_code == 409 and codigo(cliente) == "TRANSICAO_INVALIDA"  # só o gerente faz
     resposta = _cancelar(api, pedido["id"], tokens["gerente_recife"])
     assert resposta.status_code == 200 and resposta.json()["status"] == "CANCELADO"
-    assert _estoque(sessao, 1, 1) == (48, 0)  # T10: perda (D25)
+    assert _estoque(sessao, 1, 1) == (48, 0)  # perda
     historico = api.get(f"/api/v1/pedidos/{pedido['id']}", headers=auth(tokens["maria"])).json()["historico"]
     assert historico[-1] == {"status": "CANCELADO", "origem": "FUNCIONARIO", "em": "2026-11-23T15:00:00Z"}
 

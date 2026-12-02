@@ -1,5 +1,3 @@
-"""Views do domínio Pedidos (RF09–RF12)."""
-
 from typing import Literal
 
 from pydantic import Field
@@ -59,7 +57,7 @@ class ListaPedidos(Saida):
 
 
 class StatusPedidoEntrada(Entrada):
-    # Transições manuais T6–T8; as demais são do sistema ou do gateway (D31)
+    
     status: Literal["EM_PREPARO", "PRONTO", "ENTREGUE"]
 
 

@@ -1,5 +1,3 @@
-"""Dados da carga de exemplo e auxiliares usados pelos testes de integração (D64)."""
-
 SENHA_EXEMPLO = "Raizes@2026"  # senha de todas as contas da carga (D55)
 
 FUNCIONARIOS = {
@@ -19,11 +17,11 @@ def auth(token: str) -> dict[str, str]:
 
 
 def codigo(resposta) -> str:
-    """Os testes verificam ``erro.codigo``, não o texto da mensagem (D41)."""
+    """Os testes verificam ``erro.codigo``, não o texto da mensagem ."""
     return resposta.json()["erro"]["codigo"]
 
 
-# ---- Apoio da E13 (pagamentos, webhook e expiração) ----
+# ---- (pagamentos, webhook e expiração) ----
 
 from datetime import datetime, timedelta, timezone  # noqa: E402
 
@@ -72,9 +70,9 @@ def consultar(api, pedido_id: int, token: str) -> dict:
     return resposta.json()
 
 
-# ---- Apoio da E14 (fidelidade, LGPD e auditoria) ----
+# ---- fidelidade, LGPD e auditoria ----
 
-import json  # noqa: E402
+import json  
 
 CONSENTIMENTO = {"finalidade": "FIDELIDADE", "versao_termo": "1.0"}
 
@@ -102,7 +100,7 @@ def auditoria(sessao, acao: str) -> list[dict]:
 
 
 def pedido_pago_online(api, config, token: str, corpo=PEDIDO_APP) -> dict:
-    """Pedido do cliente pago pelo gateway simulado (T2)."""
+    """Pedido do cliente pago pelo gateway simulado."""
     pedido = criar_pedido(api, corpo, token)
     pagamento = pagar_online(api, pedido["id"], token)
     assert pagamento.status_code == 202, pagamento.text

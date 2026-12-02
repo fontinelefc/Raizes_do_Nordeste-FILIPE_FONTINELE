@@ -1,9 +1,3 @@
-"""AcessoService: login de funcionário e de cliente e cadastro de cliente (RF01, RF02, UC16).
-
-Dono da tabela ``usuario``. O cliente é gravado pelo FidelidadeService, dono
-da tabela ``cliente`` (D52-7).
-"""
-
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session

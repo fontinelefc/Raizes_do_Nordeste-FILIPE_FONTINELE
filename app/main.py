@@ -1,8 +1,3 @@
-"""Ponto de entrada da API Raízes do Nordeste.
-
-Executar: ``uvicorn app.main:app --reload``  →  Swagger em http://localhost:8000/docs
-"""
-
 import asyncio
 import logging
 from contextlib import asynccontextmanager, suppress
@@ -71,9 +66,9 @@ def criar_app(config: Config | None = None) -> FastAPI:
         openapi_tags=TAGS,
         lifespan=_ciclo_de_vida,
     )
-    app.state.config = config  # lida pelo núcleo: banco (D55) e JWT (D42)
-    app.state.relogio = lambda: datetime.now(timezone.utc)  # hora atual; os testes fixam (D70)
-    # Gateway simulado (D72, D73): memória própria por aplicação; sem ele, o pagamento online responde 503
+    app.state.config = config  # lida pelo núcleo: banco e JWT
+    app.state.relogio = lambda: datetime.now(timezone.utc)  # hora atual; os testes fixam
+    # Gateway simulado: memória própria por aplicação; sem ele, o pagamento online responde 503
     gateway = None
     if config.gateway_simulado:
         gateway = GatewaySimuladoService(MemoriaGateway(), config.webhook_segredo, lambda: app.state.relogio())
@@ -83,7 +78,7 @@ def criar_app(config: Config | None = None) -> FastAPI:
 
     for modulo in (acesso, unidades, estoque, pedidos, pagamentos, fidelidade, saude):
         app.include_router(modulo.router, prefix=PREFIXO)
-    if config.gateway_simulado:  # D44
+    if config.gateway_simulado:
         app.include_router(gateway_simulado.router, prefix=PREFIXO)
     return app
 

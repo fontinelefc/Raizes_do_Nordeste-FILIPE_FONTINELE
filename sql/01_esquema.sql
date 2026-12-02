@@ -1,18 +1,3 @@
--- =============================================================================
--- Raízes do Nordeste — esquema do banco (E10)
--- MySQL 8.0 ou superior · InnoDB · utf8mb4 · datas em UTC (M12)
---
--- Fonte: seção 3.3 do documento (classes, DER, enumerações e dicionário de
--- dados). São as 14 tabelas da D26/D30, com os mesmos nomes do dicionário.
---
--- ATENÇÃO: este script APAGA e recria o banco raizes_nordeste. Use só no
--- ambiente de desenvolvimento e de testes.
---
--- Execução (como root):  mysql -u root -p < sql/01_esquema.sql
--- =============================================================================
-
--- Sessão em utf8mb4, independente do idioma do sistema (ERR-006): sem isso, um
--- cliente mysql em latin1 converte os acentos duas vezes ("CafÃ© coado").
 SET NAMES utf8mb4;
 
 DROP DATABASE IF EXISTS raizes_nordeste;
@@ -22,7 +7,7 @@ CREATE DATABASE raizes_nordeste
 
 USE raizes_nordeste;
 
--- Datas gravadas em UTC (M12): os valores padrão CURRENT_TIMESTAMP abaixo
+-- Datas gravadas em UTC: os valores padrão CURRENT_TIMESTAMP abaixo
 -- seguem o fuso da sessão; a aplicação abre cada conexão com time_zone = '+00:00'.
 SET time_zone = '+00:00';
 
@@ -45,7 +30,7 @@ CREATE TABLE unidade (
   CONSTRAINT ck_unidade_uf CHECK (REGEXP_LIKE(uf, '^[A-Z]{2}$', 'c'))
 ) ENGINE = InnoDB;
 
--- usuario · RF01, RF02; RN12  (funcionários; clientes ficam em cliente)
+-- usuario ·  (funcionários; clientes ficam em cliente)
 CREATE TABLE usuario (
   id          BIGINT       NOT NULL AUTO_INCREMENT,
   unidade_id  BIGINT       NULL,
@@ -59,7 +44,7 @@ CREATE TABLE usuario (
   CONSTRAINT uq_usuario_email UNIQUE (email),
   CONSTRAINT fk_usuario_unidade FOREIGN KEY (unidade_id)
     REFERENCES unidade (id),
-  -- RN12: MATRIZ não pertence a unidade; os demais perfis pertencem a uma
+  -- MATRIZ não pertence a unidade; os demais perfis pertencem a uma
   CONSTRAINT ck_usuario_unidade_perfil CHECK (
     (perfil = 'MATRIZ' AND unidade_id IS NULL) OR
     (perfil <> 'MATRIZ' AND unidade_id IS NOT NULL)
@@ -70,7 +55,7 @@ CREATE TABLE usuario (
 -- Catálogo e estoque
 -- -----------------------------------------------------------------------------
 
--- produto · RF04; RN01, RN02  (catálogo padrão da matriz)
+-- produto ·(catálogo padrão da matriz)
 CREATE TABLE produto (
   id                      BIGINT        NOT NULL AUTO_INCREMENT,
   codigo                  VARCHAR(20)   NOT NULL,
@@ -108,7 +93,7 @@ CREATE TABLE item_cardapio (
   CONSTRAINT ck_item_cardapio_preco CHECK (preco > 0)
 ) ENGINE = InnoDB;
 
--- estoque · RF15; RN06  (M03: disponível = quantidade − quantidade_reservada)
+-- estoque · disponível = quantidade − quantidade_reservada)
 CREATE TABLE estoque (
   unidade_id            BIGINT   NOT NULL,
   produto_id            BIGINT   NOT NULL,
@@ -132,7 +117,7 @@ CREATE TABLE estoque (
 -- Clientes, fidelidade e LGPD  (antes de pedido, que referencia cliente)
 -- -----------------------------------------------------------------------------
 
--- cliente · RF01, RF17, RF20; RN17
+-- cliente
 CREATE TABLE cliente (
   id            BIGINT       NOT NULL AUTO_INCREMENT,
   nome          VARCHAR(100) NOT NULL,
@@ -148,7 +133,7 @@ CREATE TABLE cliente (
   CONSTRAINT ck_cliente_saldo CHECK (saldo_pontos >= 0)
 ) ENGINE = InnoDB;
 
--- consentimento · RF20; RN16, RN17  (M09: cada aceite é uma nova linha)
+-- consentimento ·
 CREATE TABLE consentimento (
   id                      BIGINT      NOT NULL AUTO_INCREMENT,
   cliente_id              BIGINT      NOT NULL,
@@ -169,7 +154,7 @@ CREATE TABLE consentimento (
 -- Pedidos
 -- -----------------------------------------------------------------------------
 
--- pedido · RF09–RF12; RN05–RN08, RN10
+-- pedido ·
 CREATE TABLE pedido (
   id             BIGINT        NOT NULL AUTO_INCREMENT,
   unidade_id     BIGINT        NOT NULL,
@@ -195,7 +180,7 @@ CREATE TABLE pedido (
   INDEX ix_pedido_status_expira (status, expira_em)
 ) ENGINE = InnoDB;
 
--- item_pedido · RF09  (M08: o preço é copiado do cardápio no momento do pedido)
+-- item_pedido
 CREATE TABLE item_pedido (
   id              BIGINT        NOT NULL AUTO_INCREMENT,
   pedido_id       BIGINT        NOT NULL,
@@ -215,7 +200,7 @@ CREATE TABLE item_pedido (
   )
 ) ENGINE = InnoDB;
 
--- historico_status_pedido · RF10–RF12; RN07  (M04: uma linha por transição)
+-- historico_status_pedido ·
 CREATE TABLE historico_status_pedido (
   id               BIGINT       NOT NULL AUTO_INCREMENT,
   pedido_id        BIGINT       NOT NULL,
@@ -237,7 +222,7 @@ CREATE TABLE historico_status_pedido (
   )
 ) ENGINE = InnoDB;
 
--- movimentacao_pontos · RF17; RN14  (M11: extrato; saldo em cliente.saldo_pontos)
+-- movimentacao_pontos 
 CREATE TABLE movimentacao_pontos (
   id          BIGINT   NOT NULL AUTO_INCREMENT,
   cliente_id  BIGINT   NOT NULL,
@@ -260,7 +245,7 @@ CREATE TABLE movimentacao_pontos (
 -- Pagamentos
 -- -----------------------------------------------------------------------------
 
--- pagamento · RF13, RF14; RN09; D14, D24  (M05/D28: um pagamento por pedido)
+-- pagamento ·
 CREATE TABLE pagamento (
   id                 BIGINT        NOT NULL AUTO_INCREMENT,
   pedido_id          BIGINT        NOT NULL,
@@ -270,7 +255,7 @@ CREATE TABLE pagamento (
   status             ENUM('PENDENTE','APROVADO','RECUSADO',
                           'ESTORNO_SOLICITADO','ESTORNADO')
                      NOT NULL DEFAULT 'PENDENTE',
-  transacao_gateway  VARCHAR(100)  NULL,      -- NULL no balcão e até o gateway responder (D39)
+  transacao_gateway  VARCHAR(100)  NULL,      -- NULL no balcão e até o gateway responder
   motivo_recusa      VARCHAR(255)  NULL,
   criado_em          DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP,
   atualizado_em      DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP
@@ -281,20 +266,20 @@ CREATE TABLE pagamento (
   CONSTRAINT fk_pagamento_pedido FOREIGN KEY (pedido_id)
     REFERENCES pedido (id),
   CONSTRAINT ck_pagamento_valor CHECK (valor > 0),
-  -- D14: dinheiro só no balcão; o balcão não passa pelo gateway
+  -- dinheiro só no balcão; o balcão não passa pelo gateway
   CONSTRAINT ck_pagamento_tipo_forma CHECK (
     (tipo = 'ONLINE' AND forma <> 'DINHEIRO') OR
     (tipo = 'BALCAO' AND transacao_gateway IS NULL)
   )
 ) ENGINE = InnoDB;
 
--- evento_pagamento · RF14; D09  (M06/D28: idempotência do webhook)
+-- evento_pagamento ·
 CREATE TABLE evento_pagamento (
   id              BIGINT       NOT NULL AUTO_INCREMENT,
   evento_gateway  VARCHAR(100) NOT NULL,
   pagamento_id    BIGINT       NULL,
   tipo            VARCHAR(50)  NOT NULL,
-  payload         JSON         NOT NULL,      -- sem dados de cartão (RN09)
+  payload         JSON         NOT NULL,      -- sem dados de cartão 
   recebido_em     DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
   processado_em   DATETIME     NULL,
   CONSTRAINT pk_evento_pagamento PRIMARY KEY (id),
@@ -307,7 +292,7 @@ CREATE TABLE evento_pagamento (
 -- Auditoria
 -- -----------------------------------------------------------------------------
 
--- registro_auditoria · RF25; RN13  (M10: sem FK e somente inserção;
+-- registro_auditoria · RF25; RN13  sem FK e somente inserção;
 -- o usuário da aplicação só recebe SELECT e INSERT — ver 02_usuario_app.sql)
 CREATE TABLE registro_auditoria (
   id           BIGINT      NOT NULL AUTO_INCREMENT,

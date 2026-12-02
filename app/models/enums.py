@@ -1,9 +1,3 @@
-"""Enumerações do domínio (seção 3.3 do doc; components/schemas do openapi.yaml).
-
-São as 11 enumerações do modelo de dados (D30). Herdam de ``str`` para que o
-valor gravado no MySQL e o valor trafegado no JSON sejam o mesmo texto.
-"""
-
 from enum import Enum
 
 
@@ -28,7 +22,7 @@ class Canal(str, Enum):
 
 
 class StatusPedido(str, Enum):
-    """Estados da máquina do pedido (D07, D31)."""
+    """Estados da máquina do pedido."""
 
     AGUARDANDO_PAGAMENTO = "AGUARDANDO_PAGAMENTO"
     PAGO = "PAGO"
@@ -72,7 +66,7 @@ class Finalidade(str, Enum):
 
 
 class FaixaEtaria(str, Enum):
-    """Faixa etária em vez de data de nascimento (D10, minimização LGPD)."""
+    """Faixa etária em vez de data de nascimento."""
 
     MENOR_18 = "MENOR_18"
     DE_18_A_24 = "DE_18_A_24"

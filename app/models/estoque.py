@@ -1,5 +1,3 @@
-"""Tabela ``estoque`` (saldo por unidade e produto; RF15; RN06, D27). Service dono: EstoqueService."""
-
 from datetime import datetime
 
 from sqlalchemy import BigInteger, DateTime, FetchedValue, ForeignKeyConstraint, Integer

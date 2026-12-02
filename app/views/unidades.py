@@ -1,5 +1,3 @@
-"""Views do domínio Unidades e catálogo (RF03–RF05, RF08)."""
-
 from typing import Annotated
 
 from pydantic import Field
@@ -19,7 +17,7 @@ class UnidadeEntrada(Entrada):
 
 
 class UnidadeAlteracao(Entrada):
-    # Campos opcionais que não aceitam null (o service recusa; E17)
+    # Campos opcionais que não aceitam null o service recusa
     nome: Annotated[str, Field(max_length=100)] | SemNulo = None
     tipo_operacao: TipoOperacao | SemNulo = None
     horario_abertura: str | SemNulo = None
@@ -38,7 +36,7 @@ class ListaUnidades(Saida):
     total: int
 
 
-# ---- Catálogo padrão da matriz (D05) ----
+# ---- Catálogo padrão da matriz ----
 
 class ProdutoEntrada(Entrada):
     codigo: str = Field(max_length=20)
@@ -52,7 +50,7 @@ class ProdutoEntrada(Entrada):
 
 
 class ProdutoAlteracao(Entrada):
-    # Só a descrição aceita null (apaga o texto); os demais o service recusa (E17)
+    # Só a descrição aceita null (apaga o texto); os demais o service recusa
     nome: Annotated[str, Field(max_length=100)] | SemNulo = None
     descricao: str | None = Field(default=None, max_length=255)
     categoria: Annotated[str, Field(max_length=50)] | SemNulo = None

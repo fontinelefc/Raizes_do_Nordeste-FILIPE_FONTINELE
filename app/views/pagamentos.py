@@ -1,5 +1,3 @@
-"""Views do domínio Pagamentos (RF13, RF14, webhook D43)."""
-
 from typing import Literal
 
 from pydantic import Field

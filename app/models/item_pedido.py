@@ -1,5 +1,3 @@
-"""Tabela ``item_pedido`` (RF09; M08: preço copiado do cardápio no momento do pedido). Service dono: PedidoService."""
-
 from decimal import Decimal
 
 from sqlalchemy import BigInteger, ForeignKey, Integer, Numeric

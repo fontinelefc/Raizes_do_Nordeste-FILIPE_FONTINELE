@@ -1,5 +1,3 @@
-"""Tabela ``pedido`` (RF09–RF12; RN06, RN07, RN10; D07, D31). Service dono: PedidoService."""
-
 from datetime import datetime
 from decimal import Decimal
 

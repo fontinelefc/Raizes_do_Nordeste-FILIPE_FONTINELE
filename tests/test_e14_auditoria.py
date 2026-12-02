@@ -1,9 +1,3 @@
-"""E14 — Trilha de auditoria das operações sensíveis (RF25; RN13; ADR-07; D14, D24, D29, D57, D65).
-
-Cada registro entra na mesma transação da operação: se a operação falha, nada
-é gravado. O usuário ``raizes_app`` só tem SELECT e INSERT na tabela (D57).
-"""
-
 import pytest
 from sqlalchemy import text
 from sqlalchemy.exc import DBAPIError
@@ -44,7 +38,7 @@ def _cancelar(api, pedido_id: int, token: str):
     )
 
 
-# ---- Pedidos e pagamentos (RN13, D14, D24) ----
+# ---- Pedidos e pagamentos ----
 
 def test_cancelamento_grava_quem_cancelou_e_o_antes_e_depois(api, config, sessao, tokens):
     pedido = pedido_pago_online(api, config, tokens["maria"])
@@ -62,7 +56,7 @@ def test_cancelamento_grava_quem_cancelou_e_o_antes_e_depois(api, config, sessao
         "justificativa": JUSTIFICATIVA,
         "pontos_estornados": 43,
     }
-    assert (sem_login["ator_tipo"], sem_login["ator_id"]) == ("CLIENTE", None)  # token_pedido (D46)
+    assert (sem_login["ator_tipo"], sem_login["ator_id"]) == ("CLIENTE", None)  # token_pedido
     assert sem_login["detalhes"]["antes"] == {"status": "AGUARDANDO_PAGAMENTO"}
 
 
@@ -87,7 +81,7 @@ def test_pagamento_no_balcao_fica_na_trilha(api, sessao, tokens):
 
 
 def test_aprovacao_tardia_grava_estorno_automatico(api, config, sessao):
-    """D24: o pedido expirou antes da aprovação; o estorno automático fica registrado com o ator GATEWAY."""
+    """ o pedido expirou antes da aprovação; o estorno automático fica registrado com o ator GATEWAY."""
     pedido = criar_pedido(api)
     transacao = pagar_online(api, pedido["id"], pedido["token_pedido"]).json()["transacao_gateway"]
     api.app.state.relogio = lambda: DEPOIS_DO_PRAZO
@@ -99,7 +93,7 @@ def test_aprovacao_tardia_grava_estorno_automatico(api, config, sessao):
     assert registro["detalhes"] == {"pedido_id": pedido["id"], "status_pedido": "EXPIRADO", "valor": "43.30"}
 
 
-# ---- Unidades e catálogo (D65) ----
+# ---- Unidades e catálogo ----
 
 def test_cadastro_e_alteracao_de_unidade_sao_auditados(api, sessao, tokens):
     criada = api.post("/api/v1/unidades", json=NOVA_UNIDADE, headers=auth(tokens["matriz"]))
@@ -125,7 +119,7 @@ def test_alteracao_de_produto_guarda_o_antes_e_o_depois(api, sessao, tokens):
 
 
 def test_cardapio_auditado_so_quando_a_mudanca_e_aceita(api, sessao, tokens):
-    """ADR-07: o 422 de preço fora da faixa desfaz tudo, inclusive o registro."""
+    """ o 422 de preço fora da faixa desfaz tudo, inclusive o registro."""
     fora = api.put(
         "/api/v1/unidades/1/cardapio/1", json={"preco": "999.00", "disponivel": True}, headers=auth(tokens["gerente_recife"])
     )
@@ -144,11 +138,11 @@ def test_cardapio_auditado_so_quando_a_mudanca_e_aceita(api, sessao, tokens):
     }
 
 
-# ---- A trilha não pode ser alterada pela aplicação (RN13, D57) ----
+# ---- A trilha não pode ser alterada pela aplicação ----
 
 def test_raizes_app_nao_altera_nem_apaga_a_auditoria(api, sessao, tokens):
     api.get("/api/v1/clientes/me", headers=auth(tokens["maria"]))
     for comando in ("UPDATE registro_auditoria SET acao = 'X'", "DELETE FROM registro_auditoria"):
         with pytest.raises(DBAPIError) as erro:
             sessao.execute(text(comando))
-        assert erro.value.orig.args[0] == 1142, comando  # 1142: comando negado ao usuário
+        assert erro.value.orig.args[0] == 1142, comando  # comando negado ao usuário

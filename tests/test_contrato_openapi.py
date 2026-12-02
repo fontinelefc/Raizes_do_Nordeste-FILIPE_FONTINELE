@@ -1,16 +1,3 @@
-"""Teste de contrato (D44): o OpenAPI gerado pelo FastAPI deve bater com docs/api/openapi.json.
-
-Compara, operação por operação: existência (método + caminho), tags, códigos de
-resposta, parâmetros de caminho e de consulta, presença de corpo e esquemas de
-segurança. Desde a E17, compara também os schemas campo a campo: o corpo da
-requisição, o corpo de cada resposta e os cabeçalhos de resposta.
-
-O contrato está em OpenAPI 3.0.3 e o FastAPI gera 3.1. Antes de comparar, os dois
-lados passam por ``_canonico``, que segue os ``$ref``, junta os ``allOf`` e escreve
-"pode ser nulo" de um jeito só (``nullable: true`` no 3.0.3; ``anyOf`` com
-``type: null`` no 3.1). Nome de schema, título, descrição e exemplo não entram.
-"""
-
 import json
 from pathlib import Path
 from urllib.parse import urlparse

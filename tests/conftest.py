@@ -1,16 +1,3 @@
-"""Apoio aos testes de integração (D64).
-
-Os testes usam o MySQL de verdade, com a carga de exemplo do
-``sql/03_dados_exemplo.sql``, e as credenciais do ``.env``.
-
-Cada teste roda dentro de uma transação que é desfeita no fim (D57: o usuário
-``raizes_app`` não tem DELETE). O COMMIT feito pelos services vira um SAVEPOINT,
-então o banco volta ao estado da carga depois de cada teste.
-
-O teste de contrato (``test_contrato_openapi.py``) não usa nada daqui e roda
-sem banco.
-"""
-
 from collections.abc import Iterator
 from dataclasses import replace
 
@@ -30,7 +17,7 @@ from tests.apoio import CLIENTES, FUNCIONARIOS, SENHA_EXEMPLO
 def config() -> Config:
     cfg = carregar_config()
     # Permite rodar os testes sem os segredos no .env; a tarefa de expiração fica
-    # desligada (os testes chamam a expiração direto, D71) e o gateway simulado ligado
+    # desligada (os testes chamam a expiração direto) e o gateway simulado ligado
     cfg = replace(
         cfg,
         jwt_segredo=cfg.jwt_segredo or "segredo-so-para-testes-" + "0" * 40,

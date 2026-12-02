@@ -1,5 +1,3 @@
-"""Tabela ``consentimento`` (RF20; RN16, RN17; M09: cada aceite é uma nova linha). Service dono: FidelidadeService."""
-
 from datetime import datetime
 
 from sqlalchemy import BigInteger, Boolean, DateTime, FetchedValue, ForeignKey, String

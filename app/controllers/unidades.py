@@ -1,9 +1,3 @@
-"""Rotas do domínio Unidades e catálogo (endpoints 3–10). Service: UnidadeService (E11).
-
-O controller só valida o formato (view) e chama o service (D32, D50). A
-autorização por função vem das dependências SO_MATRIZ e MATRIZ_OU_GERENTE;
-a checagem da unidade do GERENTE fica no service.
-"""
 
 from fastapi import APIRouter, status
 

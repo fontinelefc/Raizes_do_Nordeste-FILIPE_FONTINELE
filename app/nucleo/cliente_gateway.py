@@ -1,15 +1,3 @@
-"""Cliente do gateway de pagamento usado pelo PagamentoService (D33, D39, D72).
-
-É a única porta da API para o gateway. Nesta entrega, ele chama o gateway
-simulado dentro do mesmo processo, sem HTTP (D72). Para um gateway real, só esta
-classe muda: as duas operações passam a ser chamadas HTTP com a chave de API, e
-os eventos chegam pelo webhook, em vez de voltarem aqui.
-
-Qualquer falha ao falar com o gateway vira 503 ``GATEWAY_INDISPONIVEL``. Sem o
-gateway simulado (``GATEWAY_SIMULADO=false``), não há gateway configurado, e
-toda chamada responde 503.
-"""
-
 import logging
 from typing import TYPE_CHECKING
 

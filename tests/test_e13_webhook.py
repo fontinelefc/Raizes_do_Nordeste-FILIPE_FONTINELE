@@ -1,10 +1,3 @@
-"""E13 — Webhook de pagamento: HMAC, idempotência e aprovação tardia (RF14; D24, D27, D43).
-
-Aqui o evento é montado e assinado pelo próprio teste e enviado por HTTP ao
-``POST /webhooks/pagamentos``, como faria um gateway real. A assinatura usa o
-``WEBHOOK_SEGREDO`` da configuração dos testes.
-"""
-
 import json
 
 import pytest
@@ -68,7 +61,7 @@ def test_webhook_assinado_processa_uma_vez_e_o_repetido_responde_repetido(api, c
     primeiro = _enviar(api, corpo, assinatura)
     assert primeiro.status_code == 200 and primeiro.json() == {"resultado": "PROCESSADO"}
     repetido = _enviar(api, corpo, assinatura)
-    assert repetido.status_code == 200 and repetido.json() == {"resultado": "REPETIDO"}  # D43: não 409
+    assert repetido.status_code == 200 and repetido.json() == {"resultado": "REPETIDO"}  # não 409
 
     assert _eventos(sessao) == 1
     assert consultar(api, pedido["id"], pedido["token_pedido"])["status"] == "PAGO"
@@ -107,7 +100,7 @@ def test_evento_invalido_com_assinatura_valida_da_422(api, config, sessao):
 
 
 def test_aprovacao_tardia_de_pedido_expirado_vira_estorno(api, config, sessao):
-    """D24: o pedido expirou (T4) antes da aprovação; ele não volta, e o pagamento é estornado."""
+    """o pedido expirou antes da aprovação; ele não volta, e o pagamento é estornado."""
     pedido, pagamento = _pedido_com_pagamento(api)
     api.app.state.relogio = lambda: DEPOIS_DO_PRAZO
     assert PedidoService(sessao, config.jwt_segredo, lambda: DEPOIS_DO_PRAZO).expirar_vencidos() == 1
@@ -115,7 +108,7 @@ def test_aprovacao_tardia_de_pedido_expirado_vira_estorno(api, config, sessao):
 
     decidir(api, config, pagamento["transacao_gateway"], "APROVADO")
     detalhe = consultar(api, pedido["id"], pedido["token_pedido"])
-    assert detalhe["status"] == "EXPIRADO"  # não é transição do pedido (D31)
+    assert detalhe["status"] == "EXPIRADO"  # não é transição do pedido 
     assert detalhe["pagamento"]["status"] == "ESTORNADO"  # APROVADO → ESTORNO_SOLICITADO → ESTORNADO
     assert estoque(sessao, 1, 1) == (50, 0)  # nenhuma baixa
     assert _eventos(sessao) == 2  # payment.approved e refund.completed

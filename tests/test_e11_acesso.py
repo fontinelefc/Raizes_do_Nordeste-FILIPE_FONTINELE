@@ -1,5 +1,3 @@
-"""E11 — Acesso: login, cadastro de cliente e autorização por função (RF01, RF02, UC16)."""
-
 from datetime import datetime, timedelta, timezone
 
 import jwt
@@ -50,7 +48,7 @@ def test_login_senha_errada_e_email_inexistente_dao_a_mesma_resposta(api):
 
 
 def test_login_com_tipo_trocado_nao_acha_a_conta(api):
-    # O campo tipo diz em qual tabela procurar (3.6.3)
+    # O campo tipo diz em qual tabela procurar
     resposta = _login(api, "matriz@raizes.example", tipo="CLIENTE")
     assert resposta.status_code == 401 and codigo(resposta) == "CREDENCIAIS_INVALIDAS"
 
@@ -66,7 +64,7 @@ def test_login_sem_tipo_e_recusado_na_validacao(api):
     assert resposta.status_code == 422 and codigo(resposta) == "VALIDACAO"
 
 
-# ---- RF01: cadastro de cliente ----
+# ---- cadastro de cliente ----
 
 def test_cadastro_de_cliente_e_login_em_seguida(api):
     novo = {
@@ -94,7 +92,7 @@ def test_cadastro_com_email_repetido_da_409(api):
 
 
 def test_cadastro_recusa_campo_extra(api):
-    # OWASP API3: saldo_pontos não pode vir do corpo
+    # saldo_pontos não pode vir do corpo
     resposta = api.post(
         "/api/v1/clientes",
         json={"nome": "Pedro", "email": "pedro@cliente.example", "senha": "Pedro@2026", "saldo_pontos": 999},
@@ -102,7 +100,7 @@ def test_cadastro_recusa_campo_extra(api):
     assert resposta.status_code == 422 and codigo(resposta) == "VALIDACAO"
 
 
-# ---- RF02: autenticação e autorização por função ----
+# ----autenticação e autorização por função ----
 
 def test_rota_protegida_sem_token_da_401(api):
     resposta = api.get("/api/v1/produtos")

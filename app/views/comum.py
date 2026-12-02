@@ -1,5 +1,3 @@
-"""Tipos e modelos compartilhados pelas views (convenções da seção 3.6.1, D40, D41)."""
-
 from datetime import datetime, timezone
 from typing import Annotated, Any
 
@@ -9,25 +7,25 @@ from pydantic.json_schema import SkipJsonSchema
 # Dinheiro como texto decimal com 2 casas (ex.: "18.90"), nunca float
 Dinheiro = Annotated[str, Field(pattern=r"^\d{1,8}\.\d{2}$", examples=["18.90"])]
 
-# Validação simples de e-mail sem dependência extra (D18); "format: email" só documenta (E17)
+# Validação simples de e-mail sem dependência extra; "format: email" só documenta
 Email = Annotated[
     str, Field(max_length=150, pattern=r"^[^@\s]+@[^@\s]+\.[^@\s]+$", json_schema_extra={"format": "email"})
 ]
 
-# Campo opcional que não aceita null (E17): o None só marca "não enviado" e não aparece no OpenAPI
+# Campo opcional que não aceita null: o None só marca "não enviado" e não aparece no OpenAPI
 SemNulo = SkipJsonSchema[None]
 
 def _em_utc(valor: datetime) -> datetime:
-    # O MySQL devolve DATETIME sem fuso; o banco grava em UTC (M12, D55)
+    # O MySQL devolve DATETIME sem fuso; o banco grava em UTC
     return valor.replace(tzinfo=timezone.utc) if valor.tzinfo is None else valor.astimezone(timezone.utc)
 
 
-# ISO 8601 em UTC, ex.: "2026-11-22T19:45:00Z" (3.6.1)
+# ISO 8601 em UTC, ex.: "2026-11-22T19:45:00Z"
 DataHora = Annotated[datetime, AfterValidator(_em_utc)]
 
 
 class Entrada(BaseModel):
-    """Base dos corpos de requisição: campos extras são recusados (D40)."""
+    """Base dos corpos de requisição: campos extras são recusados."""
 
     model_config = ConfigDict(extra="forbid")
 
@@ -52,7 +50,7 @@ class Saude(Saida):
 # ---- Formato único de erro (D41) ----
 
 # O corpo de erro é montado em nucleo/erros.py; estes modelos só documentam o formato.
-# "detalhes" é omitido quando vazio, então não é obrigatório (E17).
+# "detalhes" é omitido quando vazio, então não é obrigatório.
 
 class DetalheErro(BaseModel):
     campo: str | SemNulo = None

@@ -1,10 +1,3 @@
-"""E11 — Unidades, catálogo e cardápio por unidade (RF03, RF04, RF05, RF08; RN01, RN02, RN12).
-
-Dados da carga de exemplo (D55): Recife (1, COMPLETA), Fortaleza (2, REDUZIDA),
-Salvador (3, inativa); 7 produtos, o 2 (Baião de dois) exige cozinha completa e
-o 7 (Canjica) está inativo; o suco (4) está indisponível em Fortaleza.
-"""
-
 from tests.apoio import auth, codigo
 
 NOVA_UNIDADE = {
@@ -32,7 +25,7 @@ def _ids(resposta) -> list[int]:
     return [item.get("id", item.get("produto_id")) for item in resposta.json()["itens"]]
 
 
-# ---- RF03: unidades ----
+# ---- unidades ----
 
 def test_lista_publica_so_traz_unidades_ativas(api):
     resposta = api.get("/api/v1/unidades")
@@ -46,7 +39,7 @@ def test_lista_de_unidades_pagina_e_limita(api):
     pagina = api.get("/api/v1/unidades", params={"limit": 1, "offset": 1})
     assert _ids(pagina) == [2] and pagina.json()["total"] == 2
     acima = api.get("/api/v1/unidades", params={"limit": 500})
-    assert acima.status_code == 422 and codigo(acima) == "VALIDACAO"  # OWASP API4
+    assert acima.status_code == 422 and codigo(acima) == "VALIDACAO" 
 
 
 def test_matriz_cadastra_unidade(api, tokens):
@@ -112,7 +105,7 @@ def test_produto_com_codigo_repetido_da_409(api, tokens):
 
 
 def test_produto_com_faixa_de_preco_incoerente_da_422(api, tokens):
-    # RN01: preco_minimo <= preco_base <= preco_maximo
+    # preco_minimo <= preco_base <= preco_maximo
     faixa = api.post(
         "/api/v1/produtos", json={**NOVO_PRODUTO, "preco_minimo": "26.00"}, headers=auth(tokens["matriz"])
     )
@@ -131,7 +124,7 @@ def test_matriz_altera_produto_e_a_faixa_continua_valida(api, tokens):
     assert inexistente.status_code == 404 and codigo(inexistente) == "NAO_ENCONTRADO"
 
 
-# ---- RF08: cardápio vigente da unidade (público) ----
+# ---- cardápio vigente da unidade (público) ----
 
 def test_cardapio_de_recife_traz_os_6_produtos_ativos(api):
     resposta = api.get("/api/v1/unidades/1/cardapio")
@@ -153,13 +146,13 @@ def test_cardapio_de_unidade_inativa_ou_inexistente_da_404(api):
 
 
 def test_cardapio_de_unidade_reduzida_esconde_produto_que_exige_cozinha_completa(api, tokens):
-    # RN02 também na leitura: se a matriz passar a exigir cozinha completa, Fortaleza deixa de oferecer
+    # também na leitura: se a matriz passar a exigir cozinha completa, Fortaleza deixa de oferecer
     api.patch("/api/v1/produtos/1", json={"exige_cozinha_completa": True}, headers=auth(tokens["matriz"]))
     assert 1 not in _ids(api.get("/api/v1/unidades/2/cardapio"))
     assert 1 in _ids(api.get("/api/v1/unidades/1/cardapio"))
 
 
-# ---- RF05: preço e disponibilidade na unidade ----
+# ---- preço e disponibilidade na unidade ----
 
 def test_gerente_define_preco_local_dentro_da_faixa(api, tokens):
     resposta = api.put(
@@ -187,7 +180,7 @@ def test_gerente_nao_altera_cardapio_de_outra_unidade(api, tokens):
 
 
 def test_preco_local_fora_da_faixa_da_422(api, tokens):
-    # Tapioca: faixa 15.00 a 24.00 (RN01)
+    # Tapioca: faixa 15.00 a 24.00
     resposta = api.put(
         "/api/v1/unidades/1/cardapio/1", json={"preco": "30.00", "disponivel": True}, headers=auth(tokens["gerente_recife"])
     )
@@ -195,7 +188,7 @@ def test_preco_local_fora_da_faixa_da_422(api, tokens):
 
 
 def test_produto_que_exige_cozinha_completa_nao_entra_em_unidade_reduzida(api, tokens):
-    # Baião de dois (2) em Fortaleza (REDUZIDA), RN02
+    # Baião de dois (2) em Fortaleza (REDUZIDA)
     resposta = api.put(
         "/api/v1/unidades/2/cardapio/2", json={"preco": "32.90", "disponivel": True}, headers=auth(tokens["gerente_fortaleza"])
     )
@@ -221,7 +214,7 @@ def test_cardapio_com_produto_inexistente_da_404(api, tokens):
 
 
 def test_textos_com_acento_saem_em_utf8(api):
-    # Pega carga feita com o cliente mysql em latin1, que grava "Café" como "CafÃ©" (ERR-006)
+    # Pega carga feita com o cliente mysql em latin1, que grava "Café" como "CafÃ©"
     nomes = [i["nome"] for i in api.get("/api/v1/unidades/2/cardapio").json()["itens"]]
     assert "Café coado" in nomes
     assert api.get("/api/v1/unidades").json()["itens"][0]["nome"] == "Raízes Recife — Boa Viagem"

@@ -1,14 +1,3 @@
-"""E19 — Multicanalidade: canal WEB e filtro do painel por canal (RF09, RF10; roteiro da trilha).
-
-O canal de origem (``canal``; no roteiro, ``canalPedido``) é obrigatório na
-criação. O WEB segue as regras do APP: vale sem login e para o cliente logado;
-o atendente continua só com o BALCAO. O painel da unidade aceita ``canal`` como
-filtro opcional, combinado com ``status``, e o total respeita os dois.
-
-O relógio fica fixo ao meio-dia de Recife (D70), e cada teste roda numa
-transação desfeita no fim (D64).
-"""
-
 import pytest
 from sqlalchemy import text
 
@@ -43,7 +32,7 @@ def test_pedido_anonimo_no_canal_web(api):
     assert resposta.status_code == 201
     pedido = resposta.json()
     assert pedido["canal"] == "WEB" and pedido["status"] == "AGUARDANDO_PAGAMENTO"
-    assert pedido["cliente_id"] is None and pedido["token_pedido"]  # anônimo recebe token_pedido (D46)
+    assert pedido["cliente_id"] is None and pedido["token_pedido"]  # anônimo recebe token_pedido
 
 
 def test_cliente_logado_no_canal_web(api, tokens):

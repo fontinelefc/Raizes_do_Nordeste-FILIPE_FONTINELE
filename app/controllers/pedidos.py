@@ -1,11 +1,3 @@
-"""Rotas do domínio Pedidos (endpoints 12–16). Service: PedidoService (E12).
-
-O controller só valida o formato (view) e chama o service (D32, D50). Como as
-regras de quem pode o quê dependem do pedido (canal, unidade, dono), a
-autorização fica no service; aqui só se exige um token válido, ou nenhum, na
-criação de pedido anônimo (D12, D46).
-"""
-
 import logging
 
 from fastapi import APIRouter, BackgroundTasks, FastAPI, Request, Response, status
@@ -115,7 +107,6 @@ def cancelar_pedido(
     return pedido
 
 
-# ---- Tarefa periódica (T4; RN10; UC14; D71) ----
 
 def expirar_pedidos(app: FastAPI) -> int:
     """Uma rodada da expiração; chamada pelo lifespan do ``main.py`` a cada EXPIRACAO_INTERVALO segundos.

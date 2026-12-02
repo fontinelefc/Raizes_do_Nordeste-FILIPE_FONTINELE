@@ -1,18 +1,3 @@
-"""UnidadeService: unidades, catálogo padrão e cardápio por unidade (RF03–RF05, RF08).
-
-Dono das tabelas ``unidade``, ``produto`` e ``item_cardapio`` (D52). Aqui ficam
-as regras que o banco não consegue checar sozinho, porque envolvem duas tabelas
-(D55): o preço local dentro da faixa do produto (RN01) e o produto que exige
-cozinha completa numa unidade REDUZIDA (RN02).
-
-Autorização por unidade (nível 2 da 3.6.5): o GERENTE só mexe no cardápio da
-própria unidade; a MATRIZ mexe em todas (RN12).
-
-Auditoria (E14, D65): cadastro e alteração de unidade e de produto e a definição
-de preço e disponibilidade no cardápio gravam um registro com o antes e o depois,
-pelo AuditoriaService, na mesma transação (ADR-07).
-"""
-
 from datetime import datetime, time
 from decimal import Decimal
 from zoneinfo import ZoneInfo
@@ -31,11 +16,11 @@ from app.services.auditoria import AuditoriaService
 from app.views import unidades as v
 
 FORMATO_HORARIO = "%H:%M"
-# D70: horário das unidades na hora local. Recife, Fortaleza e Salvador usam UTC−3 sem horário de verão
+# horário das unidades na hora local. Recife, Fortaleza e Salvador usam UTC−3 sem horário de verão
 FUSO_UNIDADES = ZoneInfo("America/Recife")
 
 
-# ---- Conversões entre o banco e as views ----
+# Conversões entre o banco e as views
 
 def _dinheiro(valor: Decimal) -> str:
     return f"{valor:.2f}"

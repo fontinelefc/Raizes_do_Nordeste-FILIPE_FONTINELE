@@ -1,9 +1,3 @@
-"""Tabela ``evento_pagamento`` (RF14; D09, D43; M06/D28: idempotência do webhook). Service dono: PagamentoService.
-
-A chave única ``evento_gateway`` é o que torna o webhook idempotente: o mesmo
-evento recebido duas vezes esbarra nela e responde 200 ``REPETIDO``.
-"""
-
 from datetime import datetime
 
 from sqlalchemy import JSON, BigInteger, DateTime, FetchedValue, ForeignKey, String

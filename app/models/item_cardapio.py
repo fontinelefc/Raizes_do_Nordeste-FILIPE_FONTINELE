@@ -1,5 +1,3 @@
-"""Tabela ``item_cardapio`` (associativa unidade × produto, M02; RF05, RF08). Service dono: UnidadeService."""
-
 from datetime import datetime
 from decimal import Decimal
 

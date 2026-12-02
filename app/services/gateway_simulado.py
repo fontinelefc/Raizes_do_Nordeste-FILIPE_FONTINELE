@@ -1,25 +1,3 @@
-"""GatewaySimuladoService: faz o papel do gateway de pagamento externo (D39, D44, D72, D73).
-
-Só existe com ``GATEWAY_SIMULADO=true``. Não tem tabela: as cobranças ficam em
-memória (``MemoriaGateway`` em ``app.state``, D73) e somem quando a API
-reinicia, como aconteceria com um sistema de outra empresa que a API não
-controla. Um lock protege o dicionário, porque o Uvicorn atende rotas
-síncronas em várias threads.
-
-O que o gateway faz, e o que um gateway real faria por HTTP:
-
-* ``criar_cobranca``: a mesma referência (``pedido_id``) devolve a mesma
-  transação (D39). É isso que permite à API tentar de novo depois de um 503
-  sem cobrar duas vezes (ERR-003).
-* ``decidir``: aprova ou recusa a cobrança (rota de teste) e devolve o evento
-  ``payment.approved`` ou ``payment.refused`` já assinado com HMAC (D43).
-* ``estornar``: estorna uma cobrança aprovada e devolve o evento
-  ``refund.completed``.
-
-Os eventos devolvidos são entregues ao webhook da API depois da resposta, em
-segundo plano (ver ``controllers/pagamentos.entregar_webhook``).
-"""
-
 import json
 import secrets
 import threading

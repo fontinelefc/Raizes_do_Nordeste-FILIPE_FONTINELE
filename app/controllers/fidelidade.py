@@ -1,11 +1,3 @@
-"""Rotas do domínio Fidelidade e LGPD (endpoints 20–24). Service: FidelidadeService (E14).
-
-As rotas usam /clientes/me, sem id, para o cliente só ver os próprios dados (D42).
-Só aceitam token de CLIENTE; outro tipo de token responde 401 (D75). O controller
-só valida o formato (view) e chama o service (D32, D50); o IP vai para a
-auditoria (RF25).
-"""
-
 from fastapi import APIRouter, Response, status
 
 from app.controllers.parametros import IP, SO_CLIENTE, Limit, Offset, Sessao

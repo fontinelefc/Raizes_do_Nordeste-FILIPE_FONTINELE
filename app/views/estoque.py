@@ -1,5 +1,3 @@
-"""Views do domínio Estoque (RF15)."""
-
 from pydantic import Field
 
 from app.views.comum import DataHora, Saida

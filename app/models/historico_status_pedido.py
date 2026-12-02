@@ -1,5 +1,3 @@
-"""Tabela ``historico_status_pedido`` (RF10–RF12; RN07; M04: uma linha por transição). Service dono: PedidoService."""
-
 from datetime import datetime
 
 from sqlalchemy import BigInteger, DateTime, ForeignKey, String

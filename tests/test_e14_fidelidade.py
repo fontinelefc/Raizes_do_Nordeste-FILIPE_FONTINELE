@@ -1,9 +1,3 @@
-"""E14 — Dados do titular, extrato e consentimentos LGPD (RF17, RF20, RF25; RN16, RN17; UC21; D42, D75).
-
-Carga de exemplo: a Maria (cliente 1, DE_25_A_34) tem consentimento FIDELIDADE
-vigente (versão 1.0); o João (cliente 2, MENOR_18) não tem nenhum.
-"""
-
 import pytest
 
 from tests.apoio import CONSENTIMENTO, MEIO_DIA_RECIFE, auth, auditoria, codigo, criar_pedido
@@ -31,7 +25,7 @@ def _consentimentos(api, token: str) -> list[dict]:
     return resposta.json()
 
 
-# ---- Endpoint 20: dados do titular (RF17, RF25) ----
+# ---- Endpoint 20: dados do titular ----
 
 def test_cliente_consulta_os_proprios_dados_e_o_acesso_fica_auditado(api, sessao, tokens):
     resposta = api.get("/api/v1/clientes/me", headers=auth(tokens["maria"]))
@@ -56,7 +50,7 @@ def test_cliente_consulta_os_proprios_dados_e_o_acesso_fica_auditado(api, sessao
 
 @pytest.mark.parametrize("metodo, rota, corpo", ROTAS_ME)
 def test_rotas_me_exigem_token_de_cliente(api, tokens, metodo, rota, corpo):
-    """D42, D75: sem token, com token de funcionário ou com token_pedido, 401."""
+    """ sem token, com token de funcionário ou com token_pedido, 401."""
     api.app.state.relogio = lambda: MEIO_DIA_RECIFE  # D70: o pedido não depende da hora em que o teste roda
     pedido = criar_pedido(api)  # anônimo, devolve token_pedido (D46)
     for token in (None, tokens["gerente_recife"], pedido["token_pedido"]):
@@ -65,7 +59,7 @@ def test_rotas_me_exigem_token_de_cliente(api, tokens, metodo, rota, corpo):
         assert resposta.status_code == 401 and codigo(resposta) == "NAO_AUTENTICADO", (rota, token)
 
 
-# ---- Endpoint 21: extrato (RF17) ----
+# ---- Endpoint 21: extrato  ----
 
 def test_extrato_sem_movimentacao_vem_vazio(api, tokens):
     resposta = api.get("/api/v1/clientes/me/pontos", headers=auth(tokens["joao"]))
@@ -74,7 +68,7 @@ def test_extrato_sem_movimentacao_vem_vazio(api, tokens):
     assert acima.status_code == 422 and codigo(acima) == "VALIDACAO"
 
 
-# ---- Endpoints 22–24: consentimentos (RF20, UC21) ----
+# ---- Endpoints 22–24: consentimentos ----
 
 def test_lista_so_os_consentimentos_do_proprio_cliente(api, sessao, tokens):
     maria = _consentimentos(api, tokens["maria"])
@@ -91,7 +85,7 @@ def test_segundo_consentimento_vigente_da_409(api, tokens):
 
 
 def test_menor_de_18_precisa_da_autorizacao_do_responsavel(api, sessao, tokens):
-    """RN17, UC21-E1."""
+    
     sem = _conceder(api, tokens["joao"])
     assert sem.status_code == 422 and codigo(sem) == "AUTORIZACAO_RESPONSAVEL_OBRIGATORIA"
     assert _consentimentos(api, tokens["joao"]) == []
@@ -106,7 +100,7 @@ def test_menor_de_18_precisa_da_autorizacao_do_responsavel(api, sessao, tokens):
 
 
 def test_revogar_preserva_o_historico_e_permite_novo_aceite(api, sessao, tokens):
-    """RN16, M09: a revogação preenche revogado_em; o novo aceite é uma nova linha."""
+    """a revogação preenche revogado_em; o novo aceite é uma nova linha."""
     revogado = _revogar(api, tokens["maria"])
     assert revogado.status_code == 204 and revogado.content == b""
     de_novo = _revogar(api, tokens["maria"])
@@ -121,7 +115,7 @@ def test_revogar_preserva_o_historico_e_permite_novo_aceite(api, sessao, tokens)
 
 
 def test_corpo_do_consentimento_recusa_campo_extra_e_finalidade_invalida(api, tokens):
-    extra = _conceder(api, tokens["joao"], autorizado_responsavel=True, cliente_id=1)  # OWASP API3
+    extra = _conceder(api, tokens["joao"], autorizado_responsavel=True, cliente_id=1)  
     assert extra.status_code == 422 and codigo(extra) == "VALIDACAO"
     finalidade = _conceder(api, tokens["joao"], finalidade="CAMPANHAS")
     assert finalidade.status_code == 422 and codigo(finalidade) == "VALIDACAO"

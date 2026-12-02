@@ -1,12 +1,3 @@
-"""E15 — Webhook: recusa por evento e eventos fora de ordem (RF13, RF14; T3; D27, D43).
-
-Completa o ``test_e13_webhook.py``. Lá, a recusa só era testada pela rota do
-gateway simulado. Aqui o evento ``payment.refused`` chega direto pelo webhook,
-e também chegam eventos que não combinam com o status atual do pagamento. Esses
-eventos ficam registrados e não mudam nada, porque o UPDATE condicional não
-encontra o status de origem (D27).
-"""
-
 import json
 
 import pytest

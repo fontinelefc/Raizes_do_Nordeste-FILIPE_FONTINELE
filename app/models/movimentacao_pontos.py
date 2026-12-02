@@ -1,5 +1,3 @@
-"""Tabela ``movimentacao_pontos`` (RF17; RN14; M11: extrato, com o saldo em ``cliente.saldo_pontos``). Service dono: FidelidadeService."""
-
 from datetime import datetime
 
 from sqlalchemy import BigInteger, DateTime, FetchedValue, ForeignKey, Integer

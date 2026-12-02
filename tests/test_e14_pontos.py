@@ -1,9 +1,3 @@
-"""E14 — Pontos de fidelidade: crédito no T2 e estorno no cancelamento (RF17; RN14, RN16; D69, D74).
-
-Regra (D74): 1 ponto por R$ 1,00, sem os centavos, só para cliente com
-consentimento FIDELIDADE vigente. O ``PEDIDO_APP`` custa "43.30": 43 pontos.
-"""
-
 from decimal import Decimal
 
 import pytest
@@ -61,7 +55,7 @@ def test_pagamento_aprovado_credita_pontos_ao_cliente_com_consentimento(api, con
 
 
 def test_sem_consentimento_vigente_nao_ha_credito(api, config, sessao, tokens):
-    """RN16: o João não tem consentimento; a Maria revoga o dela antes de pagar."""
+    """o João não tem consentimento; a Maria revoga o dela antes de pagar."""
     pedido_pago_online(api, config, tokens["joao"])
     assert saldo(sessao, 2) == 0 and _extrato(api, tokens["joao"])["total"] == 0
 
@@ -83,7 +77,7 @@ def test_pagamento_recusado_e_pedido_anonimo_nao_creditam(api, config, sessao, t
 
 
 def test_cancelar_pedido_pago_estorna_os_pontos(api, config, sessao, tokens):
-    """T9 pelo próprio cliente: o saldo volta a zero e o extrato mostra o estorno."""
+    """ pelo próprio cliente: o saldo volta a zero e o extrato mostra o estorno."""
     pedido = pedido_pago_online(api, config, tokens["maria"])
     _cancelar(api, pedido["id"], tokens["maria"])
     assert saldo(sessao, 1) == 0
@@ -96,7 +90,7 @@ def test_cancelar_pedido_pago_estorna_os_pontos(api, config, sessao, tokens):
 
 
 def test_cancelar_em_preparo_estorna_mesmo_com_consentimento_revogado(api, config, sessao, tokens):
-    """T10 pelo GERENTE: os pontos do pedido voltam, mesmo que o cliente tenha revogado o consentimento depois."""
+    """GERENTE: os pontos do pedido voltam, mesmo que o cliente tenha revogado o consentimento depois."""
     pedido = pedido_pago_online(api, config, tokens["maria"])
     assert saldo(sessao, 1) == 43
     api.delete("/api/v1/clientes/me/consentimentos/FIDELIDADE", headers=auth(tokens["maria"]))

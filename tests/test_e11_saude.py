@@ -1,5 +1,3 @@
-"""E11 — Health check e formato dos erros (RNF10, D38, D40, D62)."""
-
 from dataclasses import replace
 
 from fastapi.testclient import TestClient
@@ -28,7 +26,7 @@ def test_rota_de_negocio_com_banco_fora_do_ar_da_503(config):
 
 
 def test_x_request_id_volta_na_resposta_e_no_erro(api):
-    # D40: o id enviado pelo canal volta no cabeçalho e no corpo do erro
+    # o id enviado pelo canal volta no cabeçalho e no corpo do erro
     resposta = api.get("/api/v1/unidades/999/cardapio", headers={"X-Request-ID": "teste-123"})
     assert resposta.headers["X-Request-ID"] == "teste-123"
     assert resposta.json()["erro"]["request_id"] == "teste-123"

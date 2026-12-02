@@ -1,9 +1,3 @@
-"""E15 — Testes unitários do núcleo de segurança (RF01, RF02, RF14; D42, D43, D46, D60).
-
-Não usam o banco nem o servidor: chamam direto as funções de
-``app/nucleo/seguranca.py``. Rodam mesmo com o MySQL parado.
-"""
-
 from datetime import timedelta
 
 import jwt
@@ -28,17 +22,17 @@ SEGREDO = "segredo-unitario-" + "0" * 40
 GERENTE = Credencial(tipo="FUNCIONARIO", id=2, perfil=Perfil.GERENTE, unidade_id=1)
 
 
-# ---- Senhas (bcrypt, D18) ----
+# ---- Senhas bcrypt ----
 
 def test_hash_confere_so_com_a_senha_certa():
     senha_hash = gerar_hash("Raizes@2026")
-    assert senha_hash.startswith("$2b$12$")  # bcrypt custo 12 (D55)
+    assert senha_hash.startswith("$2b$12$")  # bcrypt custo 12
     assert conferir_senha("Raizes@2026", senha_hash)
     assert not conferir_senha("raizes@2026", senha_hash)
 
 
 def test_conta_inexistente_e_senha_longa_nao_conferem():
-    # Hash nulo = e-mail sem conta; o tempo de resposta é o mesmo da senha errada (OWASP API2)
+    # Hash nulo = e-mail sem conta; o tempo de resposta é o mesmo da senha errada
     assert not conferir_senha("Raizes@2026", None)
     assert not conferir_senha("a" * 73, gerar_hash("a" * 72))  # passa do limite de 72 bytes do bcrypt
 
@@ -49,7 +43,7 @@ def test_hash_de_senha_acima_de_72_bytes_e_recusado():
     assert erro.value.codigo == "VALIDACAO"
 
 
-# ---- JWT (D42, D46, D60) ----
+# ---- JWT ----
 
 def test_token_de_funcionario_leva_perfil_unidade_e_vale_60_min():
     token, expira_em = gerar_token(GERENTE, SEGREDO)
@@ -65,7 +59,7 @@ def test_token_de_cliente_e_de_pedido_nao_levam_perfil():
     token, _ = gerar_token(Credencial(tipo="PEDIDO", id=7), SEGREDO, VALIDADE_TOKEN_PEDIDO)
     carga = jwt.decode(token, SEGREDO, algorithms=[ALGORITMO])
     assert carga["tipo"] == "PEDIDO" and "perfil" not in carga
-    assert carga["exp"] - carga["iat"] == 4 * 3600  # D46
+    assert carga["exp"] - carga["iat"] == 4 * 3600 
 
 
 @pytest.mark.parametrize(
@@ -102,7 +96,7 @@ def test_sem_segredo_configurado_a_api_nao_emite_nem_le_token():
         ler_token("qualquer", "")
 
 
-# ---- HMAC do webhook (D43) ----
+# ---- HMAC do webhook ----
 
 def test_assinatura_e_o_hmac_sha256_do_corpo_bruto():
     corpo = b'{"evento_id":"evt_1"}'

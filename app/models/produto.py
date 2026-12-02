@@ -1,5 +1,3 @@
-"""Tabela ``produto`` (catálogo padrão da matriz; RF04; RN01, RN02). Service dono: UnidadeService."""
-
 from decimal import Decimal
 
 from sqlalchemy import BigInteger, Boolean, FetchedValue, Numeric, String

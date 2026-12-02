@@ -1,24 +1,3 @@
-"""PagamentoService: pagamento online, no balcão, webhook e estorno (RF13, RF14; RN09; D14, D24, D33, D39, D43).
-
-Dono das tabelas ``pagamento`` e ``evento_pagamento``. Lê e muda o pedido só
-pelo PedidoService (T2, T3), que por sua vez mexe no estoque pelo EstoqueService
-(D52-7). Quando é chamado pelo controller, faz o COMMIT (D52-5); quando é chamado
-pelo PedidoService (cancelamento, T9–T11), usa a mesma sessão e não faz COMMIT.
-
-Regras principais:
-
-* Um pagamento por pedido (chave única ``pedido_id``, M05). Pedir de novo
-  devolve o mesmo pagamento (200). Se o gateway caiu na primeira tentativa,
-  o pagamento PENDENTE sem transação é reaproveitado, e o gateway devolve a
-  mesma transação para a mesma referência (D39, ERR-003).
-* Webhook idempotente (D43): o evento é gravado primeiro; a chave única
-  ``evento_gateway`` barra o repetido, que responde 200 ``REPETIDO``.
-* Aprovação tardia (D24): se o pedido já expirou ou foi cancelado, ele não
-  volta; o pagamento vai para ESTORNO_SOLICITADO.
-* O estorno é pedido ao gateway só depois do COMMIT (D33): os ``transacao_id``
-  ficam em ``self.estornos``, e o controller agenda a chamada em segundo plano.
-"""
-
 from collections.abc import Callable
 from datetime import datetime, timezone
 from decimal import Decimal

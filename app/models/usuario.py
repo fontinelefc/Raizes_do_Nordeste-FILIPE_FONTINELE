@@ -1,5 +1,3 @@
-"""Tabela ``usuario`` (funcionários; RF01, RF02; RN12). Service dono: AcessoService."""
-
 from datetime import datetime
 
 from sqlalchemy import BigInteger, Boolean, DateTime, FetchedValue, ForeignKey, String

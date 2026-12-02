@@ -1,8 +1,3 @@
-"""Health check (endpoint 25, D38, D62). Não tem service: usa o núcleo (banco.py, D52-1).
-
-O balanceador da produção de referência consulta esta rota (Figura 11): 200
-quando a API e o MySQL respondem; 503 BANCO_INDISPONIVEL quando o banco não responde.
-"""
 
 import logging
 

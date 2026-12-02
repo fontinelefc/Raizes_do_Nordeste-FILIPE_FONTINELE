@@ -1,5 +1,3 @@
-"""Tabela ``pagamento`` (RF13, RF14; RN09; D14, D24; M05/D28: um pagamento por pedido). Service dono: PagamentoService."""
-
 from datetime import datetime
 from decimal import Decimal
 
